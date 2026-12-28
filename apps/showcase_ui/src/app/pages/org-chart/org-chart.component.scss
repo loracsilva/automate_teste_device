@@ -1,0 +1,456 @@
+/**
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+$font-sans: 'Google Sans Text', 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$bg-base: #f1f3f6;
+$card-bg: #ffffff;
+$card-border: #e2e8f0;
+
+$text-main: #0f172a;
+$text-secondary: #475569;
+$text-muted: #94a3b8;
+
+$primary: #2563eb;
+$emerald: #059669;
+$emerald-light: #ecfdf5;
+$rose: #dc2626;
+$rose-light: #fef2f2;
+$violet: #7c3aed;
+$violet-light: #f5f3ff;
+
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: $font-sans;
+  background: $bg-base;
+}
+
+.org-chart-page {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.org-chart-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 32px 16px;
+  border-bottom: 1px solid $card-border;
+  background: $card-bg;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: $text-muted;
+    max-width: 620px;
+  }
+}
+
+.btn-clear-chain {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid $card-border;
+  background: #fff;
+  color: $text-secondary;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+
+  &:hover {
+    border-color: $rose;
+    color: $rose;
+    background: $rose-light;
+  }
+}
+
+.org-chart-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  gap: 0;
+}
+
+.org-palette {
+  flex-shrink: 0;
+  width: 260px;
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid $card-border;
+  background: $card-bg;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.palette-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h3 {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $text-muted;
+  }
+}
+
+.palette-empty {
+  margin: 0;
+  font-size: 11.5px;
+  color: $text-muted;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid $card-border;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+
+  .palette-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+
+    &.is-flow {
+      color: $violet;
+    }
+    &.is-test {
+      color: $primary;
+    }
+  }
+
+  .palette-item-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-main;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .palette-add-icon {
+    font-size: 16px;
+    color: $text-muted;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    border-color: $primary;
+    background: #eff6ff;
+
+    .palette-add-icon {
+      color: $primary;
+    }
+  }
+}
+
+.org-chain-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.chain-empty-state {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: $text-muted;
+  text-align: center;
+  font-size: 13px;
+
+  .material-symbols-outlined {
+    font-size: 34px;
+  }
+}
+
+.org-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  width: 100%;
+}
+
+.chain-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.chain-connector {
+  color: $text-muted;
+  font-size: 18px;
+  margin: 2px 0;
+}
+
+.chain-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid $card-border;
+  background: $card-bg;
+  cursor: grab;
+  box-sizing: border-box;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &.is-flow {
+    border-left: 4px solid $violet;
+  }
+
+  &.is-test {
+    border-left: 4px solid $primary;
+  }
+
+  .drag-handle {
+    color: $text-muted;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .chain-order-badge {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: $text-main;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chain-kind-icon {
+    flex-shrink: 0;
+    font-size: 17px;
+    color: $text-muted;
+  }
+
+  .chain-box-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    cursor: pointer;
+
+    .chain-box-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: $text-main;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chain-box-kind {
+      font-size: 10.5px;
+      color: $text-muted;
+    }
+  }
+
+  .chain-box-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 2px;
+
+    button {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: $text-muted;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .material-symbols-outlined {
+        font-size: 14px;
+      }
+
+      &:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: $text-main;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+.chain-box-steps {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: -2px;
+  padding: 10px 14px 10px 42px;
+  border-radius: 0 0 10px 10px;
+  border: 1.5px solid $card-border;
+  border-top: none;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chain-step-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.chain-step-no {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: $text-muted;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.chain-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.chain-step-action {
+  font-size: 12px;
+  color: $text-main;
+}
+
+.chain-step-expected {
+  font-size: 11px;
+  color: $text-muted;
+  font-style: italic;
+}
+
+.org-run-error {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 32px;
+  background: $rose-light;
+  color: $rose;
+  font-size: 12.5px;
+  font-weight: 600;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.org-chart-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 32px;
+  border-top: 1px solid $card-border;
+  background: $card-bg;
+}
+
+.btn-run-sequence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: none;
+  background: $primary;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

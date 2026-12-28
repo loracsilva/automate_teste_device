@@ -1,0 +1,154 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="org-chart-page">
+  <header class="org-chart-header">
+    <div>
+      <h1>Organograma de execução</h1>
+      <p>Arraste fluxos e testes para montar a ordem de execução. Ex.: o fluxo "Abrir o app" antes do teste "Validar busca".</p>
+    </div>
+    @if (state.chain().length > 0) {
+      <button type="button" class="btn-clear-chain" (click)="state.clearChain()">
+        <span class="material-symbols-outlined">refresh</span>
+        <span>Limpar sequência</span>
+      </button>
+    }
+  </header>
+
+  <div class="org-chart-body">
+    <!-- Palette: available flows and tests to drop into the chain -->
+    <aside class="org-palette">
+      <section class="palette-section">
+        <h3>Fluxos</h3>
+        @if (state.availableFlows().length === 0) {
+          <p class="palette-empty">Nenhum fluxo cadastrado. Crie um na aba Fluxos.</p>
+        }
+        @for (flow of state.availableFlows(); track flow.id) {
+          <button type="button" class="palette-item" (click)="state.addFlow(flow)">
+            <span class="material-symbols-outlined palette-icon is-flow">account_tree</span>
+            <span class="palette-item-label">{{ flow.name }}</span>
+            <span class="material-symbols-outlined palette-add-icon">add_circle</span>
+          </button>
+        }
+      </section>
+
+      <section class="palette-section">
+        <h3>Testes importados</h3>
+        @if (state.availableTests().length === 0) {
+          <p class="palette-empty">Nenhum teste importado ainda.</p>
+        }
+        @for (testCase of state.availableTests(); track testCase.id) {
+          <button type="button" class="palette-item" (click)="state.addTest(testCase)">
+            <span class="material-symbols-outlined palette-icon is-test">fact_check</span>
+            <span class="palette-item-label">{{ testCase.case_title }}</span>
+            <span class="material-symbols-outlined palette-add-icon">add_circle</span>
+          </button>
+        }
+      </section>
+    </aside>
+
+    <!-- Chain: the organogram itself, boxes connected top to bottom in execution order -->
+    <main class="org-chain-area">
+      @if (state.chain().length === 0) {
+        <div class="chain-empty-state">
+          <span class="material-symbols-outlined">schema</span>
+          <p>Clique em um fluxo ou teste ao lado para adicioná-lo à sequência.</p>
+        </div>
+      } @else {
+        <div class="org-chain">
+          @for (box of state.chain(); track box.uid; let idx = $index) {
+            <div class="chain-node">
+              <div
+                class="chain-box"
+                [class.is-flow]="box.kind === 'flow'"
+                [class.is-test]="box.kind === 'test'"
+                draggable="true"
+                (dragstart)="state.onDragStart(idx, $event)"
+                (dragover)="state.onDragOver($event)"
+                (drop)="state.onDrop(idx, $event)"
+                (dragend)="state.onDragEnd()"
+              >
+                <span class="material-symbols-outlined drag-handle">drag_indicator</span>
+                <span class="chain-order-badge">{{ idx + 1 }}</span>
+                <span class="material-symbols-outlined chain-kind-icon">{{ box.kind === 'flow' ? 'account_tree' : 'fact_check' }}</span>
+                <div class="chain-box-info" (click)="state.toggleBoxExpanded(box.uid)">
+                  <span class="chain-box-label">{{ box.label }}</span>
+                  <span class="chain-box-kind">{{ box.kind === 'flow' ? 'Fluxo' : 'Teste' }} · {{ box.stepCount }} passo(s)</span>
+                </div>
+                <div class="chain-box-actions">
+                  <button type="button" title="Ver passos" (click)="state.toggleBoxExpanded(box.uid)">
+                    <span class="material-symbols-outlined">{{ box.expanded ? 'expand_less' : 'expand_more' }}</span>
+                  </button>
+                  <button type="button" title="Mover para cima" [disabled]="idx === 0" (click)="state.moveBox(idx, -1)">
+                    <span class="material-symbols-outlined">arrow_upward</span>
+                  </button>
+                  <button type="button" title="Mover para baixo" [disabled]="idx === state.chain().length - 1" (click)="state.moveBox(idx, 1)">
+                    <span class="material-symbols-outlined">arrow_downward</span>
+                  </button>
+                  <button type="button" title="Remover" (click)="state.removeBox(box.uid)">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+              </div>
+              @if (box.expanded) {
+                <div class="chain-box-steps">
+                  @for (step of box.steps; track step.step_no) {
+                    <div class="chain-step-row">
+                      <span class="chain-step-no">{{ step.step_no }}</span>
+                      <div class="chain-step-text">
+                        <span class="chain-step-action">{{ step.action }}</span>
+                        @if (step.expected_result) {
+                          <span class="chain-step-expected">Esperado: {{ step.expected_result }}</span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+              @if (idx < state.chain().length - 1) {
+                <span class="material-symbols-outlined chain-connector">arrow_downward</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </main>
+  </div>
+
+  @if (state.runError()) {
+    <div class="org-run-error">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ state.runError() }}</span>
+    </div>
+  }
+
+  <div class="org-chart-footer">
+    <button
+      type="button"
+      class="btn-run-sequence"
+      [disabled]="state.chain().length === 0 || state.isRunning()"
+      (click)="state.runSequence()"
+    >
+      @if (state.isRunning()) {
+        <span class="material-symbols-outlined spin-icon">progress_activity</span>
+        <span>Enfileirando...</span>
+      } @else {
+        <span class="material-symbols-outlined">playlist_play</span>
+        <span>Executar sequência ({{ state.chain().length }})</span>
+      }
+    </button>
+  </div>
+</div>

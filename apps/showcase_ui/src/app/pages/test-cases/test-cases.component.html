@@ -1,0 +1,269 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="test-cases-page">
+  <header class="test-cases-header">
+    <div>
+      <h1>Casos de Teste</h1>
+      <p>Cards de todos os casos já importados. Selecionar para executar é opcional — você também pode só visualizar, organizar ou remover casos.</p>
+    </div>
+    <label class="btn-new-import" [class.is-busy]="state.isParsing()">
+      <input type="file" accept=".xlsx,.xlsm" (change)="onFileSelected($event)" [disabled]="state.isParsing()" />
+      <span class="material-symbols-outlined">{{ state.isParsing() ? 'progress_activity' : 'upload_file' }}</span>
+      <span>{{ state.isParsing() ? 'Processando...' : 'Importar planilha do ADO' }}</span>
+    </label>
+  </header>
+
+  <div class="test-cases-body">
+    @if (state.parseError()) {
+      <div class="import-error-msg">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ state.parseError() }}</span>
+      </div>
+    }
+
+    @if (!state.hasData()) {
+      <div class="test-cases-empty-state">
+        <span class="material-symbols-outlined">fact_check</span>
+        <p>Nenhum caso de teste importado ainda.</p>
+        <label class="btn-new-import" [class.is-busy]="state.isParsing()">
+          <input type="file" accept=".xlsx,.xlsm" (change)="onFileSelected($event)" [disabled]="state.isParsing()" />
+          <span class="material-symbols-outlined">upload_file</span>
+          <span>Importar planilha do ADO</span>
+        </label>
+      </div>
+    }
+
+    @if (state.hasData()) {
+      <!-- Single global context/massa, applied to every case in every plan -->
+      <div class="global-fields-card">
+        <div class="us-context-row">
+          <label class="field-label">
+            <span class="material-symbols-outlined">edit_note</span>
+            Contexto geral (aplicado a todos os casos de todos os planos)
+          </label>
+          <textarea
+            class="field-textarea"
+            rows="2"
+            placeholder="Ex.: usar o usuário de homologação X, pular etapa de login se já autenticado..."
+            [(ngModel)]="state.globalContext"
+          ></textarea>
+        </div>
+        <div class="us-context-row">
+          <label class="field-label">
+            <span class="material-symbols-outlined">dataset</span>
+            Massa de teste geral (aplicada a todos os casos de todos os planos)
+          </label>
+          <textarea
+            class="field-textarea"
+            rows="2"
+            placeholder="Ex.: CPF 000.000.000-00, cartão 4111..."
+            [(ngModel)]="state.globalTestData"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="import-cases-toolbar">
+        <label class="select-all-label">
+          <input type="checkbox" [checked]="state.allSelected()" (change)="state.toggleSelectAll()" />
+          <span>{{ state.selectedCases().length }} de {{ state.allCases().length }} selecionados em todos os planos</span>
+        </label>
+        <span class="toolbar-hint">
+          <span class="material-symbols-outlined">schema</span>
+          Também disponíveis para montar sequências na aba Organograma
+        </span>
+      </div>
+
+      <!-- Plan cards, one per User Story -->
+      <div class="plan-card-list">
+        @for (group of state.groups(); track group.usKey) {
+          <div class="plan-card">
+            <div class="plan-card-header" (click)="state.toggleGroupExpanded(group.usKey)">
+              <input type="checkbox" [checked]="state.isGroupFullySelected(group)" (change)="state.toggleGroupSelected(group.usKey); $event.stopPropagation()" (click)="$event.stopPropagation()" />
+              <span class="material-symbols-outlined plan-icon">folder</span>
+              <div class="plan-card-title-block">
+                <span class="plan-card-title">{{ group.usTitle }}</span>
+                <span class="plan-card-subtitle">{{ group.cases.length }} caso(s)</span>
+              </div>
+
+              <div class="plan-status-summary">
+                @let status = state.groupStatus(group);
+                @if (status.running > 0) { <span class="status-pill status-running">{{ status.running }} rodando</span> }
+                @if (status.queued > 0) { <span class="status-pill status-queued">{{ status.queued }} na fila</span> }
+                @if (status.done > 0) { <span class="status-pill status-done">{{ status.done }} aprovado(s)</span> }
+                @if (status.failed > 0) { <span class="status-pill status-failed">{{ status.failed }} falhou(aram)</span> }
+              </div>
+
+              <button
+                type="button"
+                class="btn-delete-group"
+                title="Remover este plano e todos os seus casos"
+                (click)="deleteGroup(group.usKey, group.usTitle); $event.stopPropagation()"
+              >
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+              <span class="material-symbols-outlined expand-chevron">{{ group.expanded ? 'expand_less' : 'expand_more' }}</span>
+            </div>
+
+            @if (group.expanded) {
+              <div class="plan-card-body">
+                <div class="plan-case-list">
+                  @for (case of group.cases; track case.id; let idx = $index) {
+                    <div
+                      class="plan-case-card"
+                      [class.is-selected]="case.selected"
+                      draggable="true"
+                      (dragstart)="state.onDragStart(group.usKey, idx, $event)"
+                      (dragover)="state.onDragOver($event)"
+                      (drop)="state.onDrop(group.usKey, idx, $event)"
+                      (dragend)="state.onDragEnd()"
+                    >
+                      <div class="plan-case-row">
+                        <span class="material-symbols-outlined drag-handle">drag_indicator</span>
+                        <span class="case-order-badge">{{ idx + 1 }}</span>
+                        <input type="checkbox" [checked]="case.selected" (change)="state.toggleCaseSelected(case.id)" />
+                        <button
+                          type="button"
+                          class="btn-play-case"
+                          title="Executar este caso agora"
+                          [disabled]="state.isRunning() || state.hasActiveRun()"
+                          (click)="state.runOne(case)"
+                        >
+                          <span class="material-symbols-outlined">play_arrow</span>
+                        </button>
+                        <div class="plan-case-info" (click)="state.toggleCaseExpanded(case.id)">
+                          <span class="plan-case-title">{{ case.case_title }}</span>
+                          <span class="plan-case-steps-badge">{{ case.step_count }} passos</span>
+                        </div>
+
+                        @if (state.caseReadiness(case).ok) {
+                          <span class="readiness-badge is-ok" title="Pronto para execução">
+                            <span class="material-symbols-outlined">check_circle</span>
+                          </span>
+                        } @else {
+                          <span class="readiness-badge is-warn" [title]="'Faltando: ' + state.caseReadiness(case).missing.join(', ')">
+                            <span class="material-symbols-outlined">warning</span>
+                          </span>
+                        }
+
+                        @if (case.runStatus !== 'idle') {
+                          <span class="run-status-badge" [class]="'status-' + case.runStatus">{{ state.caseErrorBadge(case) }}</span>
+                        }
+
+                        <div class="move-btns">
+                          <button type="button" title="Mover para cima" [disabled]="idx === 0" (click)="state.moveInGroup(group.usKey, idx, -1)">
+                            <span class="material-symbols-outlined">arrow_upward</span>
+                          </button>
+                          <button type="button" title="Mover para baixo" [disabled]="idx === group.cases.length - 1" (click)="state.moveInGroup(group.usKey, idx, 1)">
+                            <span class="material-symbols-outlined">arrow_downward</span>
+                          </button>
+                        </div>
+                        <button type="button" class="btn-expand-case" (click)="state.toggleCaseExpanded(case.id)">
+                          <span class="material-symbols-outlined">{{ case.expanded ? 'expand_less' : 'expand_more' }}</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-delete-case"
+                          title="Remover este caso"
+                          (click)="deleteCase(case.id, case.case_title)"
+                        >
+                          <span class="material-symbols-outlined">delete</span>
+                        </button>
+                      </div>
+
+                      @if (case.runError) {
+                        <div class="case-run-error">
+                          <span class="material-symbols-outlined">error</span>
+                          <span>{{ state.caseErrorDetail(case) }}</span>
+                        </div>
+                      }
+
+                      @if (case.expanded) {
+                        <div class="plan-case-steps">
+                          @for (step of case.steps; track step.step_no) {
+                            <div class="import-step-row">
+                              <span class="import-step-no">{{ step.step_no }}</span>
+                              <div class="import-step-text">
+                                <span class="import-step-action">{{ step.action }}</span>
+                                @if (step.expected_result) {
+                                  <span class="import-step-expected">Esperado: {{ step.expected_result }}</span>
+                                }
+                              </div>
+                            </div>
+                          }
+                          <div class="case-field-row">
+                            <label class="field-label small">Contexto específico deste caso</label>
+                            <textarea class="field-textarea" rows="2" [(ngModel)]="case.context"></textarea>
+                          </div>
+                          <div class="case-field-row">
+                            <label class="field-label small">Massa específica deste caso</label>
+                            <textarea class="field-textarea" rows="2" [(ngModel)]="case.testData"></textarea>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="plan-card-footer">
+                  <button
+                    type="button"
+                    class="btn-run-plan"
+                    [disabled]="state.isRunning() || state.hasActiveRun() || !group.cases.some(c => c.selected)"
+                    (click)="state.runGroup(group)"
+                  >
+                    <span class="material-symbols-outlined">play_arrow</span>
+                    <span>Executar este plano ({{ group.cases.length }})</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (state.parseError()) {
+        <div class="import-error-msg">
+          <span class="material-symbols-outlined">error</span>
+          <span>{{ state.parseError() }}</span>
+        </div>
+      }
+    }
+  </div>
+
+  @if (state.hasData()) {
+    <div class="test-cases-sticky-footer">
+      <button type="button" class="btn-cancel-all" [disabled]="!state.hasActiveRun() || state.isCancelling()" (click)="state.cancelExecution()">
+        <span class="material-symbols-outlined">stop_circle</span>
+        <span>{{ state.isCancelling() ? 'Cancelando...' : 'Cancelar execução' }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn-run-all"
+        [disabled]="state.selectedCases().length === 0 || state.isRunning() || state.hasActiveRun()"
+        (click)="state.runAllSelected()"
+      >
+        @if (state.isRunning()) {
+          <span class="material-symbols-outlined spin-icon">progress_activity</span>
+          <span>Enfileirando...</span>
+        } @else {
+          <span class="material-symbols-outlined">playlist_play</span>
+          <span>Executar selecionados em todos os planos ({{ state.selectedCases().length }})</span>
+        }
+      </button>
+    </div>
+  }
+</div>

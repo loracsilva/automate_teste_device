@@ -1,0 +1,130 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="landing-page">
+  <div class="landing-center">
+    <div class="landing-search-box" [class.is-focused]="isSubmitting()">
+      <span class="material-symbols-outlined search-icon">bolt</span>
+      <textarea
+        #landingInput
+        [(ngModel)]="taskInput"
+        (keydown)="onKeyDown($event)"
+        rows="2"
+        [disabled]="isSubmitting()"
+        placeholder="Flash é o modo rápido: descreva a tarefa em uma frase e aperte Enter. Ideal para ações simples do dia a dia."
+        class="landing-textarea"
+        spellcheck="false"
+      ></textarea>
+      <button
+        type="button"
+        class="landing-send-btn"
+        [disabled]="!taskInput().trim() || isSubmitting()"
+        (click)="submitTask()"
+        title="Iniciar tarefa Flash (Enter)"
+        aria-label="Iniciar tarefa Flash"
+      >
+        @if (isSubmitting()) {
+          <span class="material-symbols-outlined spinning-icon">progress_activity</span>
+        } @else {
+          <span class="material-symbols-outlined">arrow_upward</span>
+        }
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="landing-error">{{ errorMessage() }}</div>
+    }
+
+    <div class="landing-help">
+      <p>Precisa de mais controle, importar testes do ADO ou montar um fluxo com várias etapas? Use as abas no topo da tela.</p>
+    </div>
+
+    <!-- Unified configuration block: target toggle + "Sistema & Ambiente" summary -->
+    <div class="landing-config-block" [class.is-ready]="system.isEnvironmentReady()">
+      <!-- Discreet App x Site target toggle -->
+      <div class="landing-target-toggle" role="group" aria-label="Selecionar alvo da tarefa">
+        <button type="button" class="landing-target-btn" [class.active]="targetPlatform() === 'android'"
+          (click)="setTargetPlatform('android')" title="App no dispositivo Android conectado via ADB">
+          <span class="material-symbols-outlined">phone_android</span>
+        </button>
+        <div class="landing-target-field" [class.expanded]="targetPlatform() === 'android'">
+          <input type="text" [(ngModel)]="targetPackage" placeholder="Pacote do app (opcional)" [disabled]="isSubmitting()" />
+        </div>
+        <button type="button" class="landing-target-btn" [class.active]="targetPlatform() === 'web'"
+          (click)="setTargetPlatform('web')" title="Site via navegador (Playwright)">
+          <span class="material-symbols-outlined">public</span>
+        </button>
+        <div class="landing-target-field" [class.expanded]="targetPlatform() === 'web'">
+          <input type="url" [(ngModel)]="targetUrl" placeholder="https://exemplo.com" [disabled]="isSubmitting()" />
+        </div>
+      </div>
+
+      <div class="config-block-divider"></div>
+
+      <!-- Pretty summary of the "Sistema & Ambiente" block from Configurações -->
+      <div class="landing-sys-summary">
+        <div class="sys-summary-header">
+          <span class="material-symbols-outlined sys-summary-icon">{{ system.isEnvironmentReady() ? 'check_circle' : 'warning' }}</span>
+          <span class="sys-summary-title">{{ system.isEnvironmentReady() ? 'Sistema e ambiente prontos' : 'Pendências no sistema e ambiente' }}</span>
+          <a routerLink="/configuracao" class="sys-summary-link">Ver detalhes <span class="material-symbols-outlined">arrow_forward</span></a>
+        </div>
+        <div class="sys-summary-grid">
+          <div class="sys-summary-item" [class.is-pass]="system.pythonProbe()?.status === 'pass'">
+            <span class="material-symbols-outlined item-type-icon">terminal</span>
+            <span>Python</span>
+            <span class="material-symbols-outlined item-status-icon">{{ system.pythonProbe()?.status === 'pass' ? 'check_circle' : 'warning' }}</span>
+          </div>
+          <div class="sys-summary-item" [class.is-pass]="system.adbProbe()?.metadata?.['installed']">
+            <span class="material-symbols-outlined item-type-icon">construction</span>
+            <span>ADB</span>
+            <span class="material-symbols-outlined item-status-icon">{{ system.adbProbe()?.metadata?.['installed'] ? 'check_circle' : 'warning' }}</span>
+          </div>
+          <div class="sys-summary-item" [class.is-pass]="system.configProbe()?.status === 'pass'">
+            <span class="material-symbols-outlined item-type-icon">tune</span>
+            <span>Configuração</span>
+            <span class="material-symbols-outlined item-status-icon">{{ system.configProbe()?.status === 'pass' ? 'check_circle' : 'warning' }}</span>
+          </div>
+          <div class="sys-summary-item" [class.is-pass]="system.toolchainProbe()?.status === 'pass'">
+            <span class="material-symbols-outlined item-type-icon">videocam</span>
+            <span>Vídeo</span>
+            <span class="material-symbols-outlined item-status-icon">{{ system.toolchainProbe()?.status === 'pass' ? 'check_circle' : 'warning' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- "No target configured" prompt: asks App x Site before the first submit -->
+  @if (showTargetPrompt()) {
+    <div class="target-prompt-overlay" (click)="cancelTargetPrompt()">
+      <div class="target-prompt-card" (click)="$event.stopPropagation()">
+        <h3>Executar como App ou Site?</h3>
+        <p>Nenhum pacote de app ou URL de site foi definido. Escolha o alvo desta tarefa.</p>
+        <div class="target-prompt-options">
+          <button type="button" class="target-prompt-option" (click)="resolveTargetPrompt('android')">
+            <span class="material-symbols-outlined">phone_android</span>
+            <span>App</span>
+          </button>
+          <button type="button" class="target-prompt-option" (click)="resolveTargetPrompt('web')">
+            <span class="material-symbols-outlined">public</span>
+            <span>Site</span>
+          </button>
+        </div>
+        <button type="button" class="target-prompt-cancel" (click)="cancelTargetPrompt()">Cancelar</button>
+      </div>
+    </div>
+  }
+</div>

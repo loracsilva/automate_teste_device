@@ -1,0 +1,454 @@
+/**
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+$font-sans: 'Google Sans Text', 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$text-main: #0f172a;
+$text-secondary: #475569;
+$text-muted: #94a3b8;
+$card-border: #e2e8f0;
+$primary: #2563eb;
+$rose: #dc2626;
+$rose-light: #fef2f2;
+
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: $font-sans;
+  background: #ffffff;
+}
+
+.landing-page {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.landing-center {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.landing-target-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  .landing-target-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid $card-border;
+    background: #fff;
+    color: $text-muted;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    &:hover {
+      border-color: $text-muted;
+      color: $text-secondary;
+    }
+
+    &.active {
+      border-color: $primary;
+      background: $primary;
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+    }
+  }
+}
+
+.landing-target-field {
+  display: flex;
+  align-items: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.28s ease;
+  margin-left: 0;
+
+  &.expanded {
+    width: 170px;
+    opacity: 1;
+    margin-left: 4px;
+    margin-right: 6px;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    border: 1px solid $card-border;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: $text-main;
+    padding: 0 10px;
+    box-sizing: border-box;
+    white-space: nowrap;
+
+    &:focus {
+      border-color: $primary;
+    }
+
+    &::placeholder {
+      color: $text-muted;
+    }
+  }
+}
+
+.landing-search-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 1px solid $card-border;
+  border-radius: 28px;
+  box-shadow: 0 1px 6px rgba(32, 33, 36, 0.08);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  box-sizing: border-box;
+
+  &:hover,
+  &.is-focused {
+    box-shadow: 0 2px 10px rgba(32, 33, 36, 0.16);
+    border-color: transparent;
+  }
+
+  .search-icon {
+    flex-shrink: 0;
+    color: #fbbc05;
+    font-size: 20px;
+  }
+
+  .landing-textarea {
+    flex: 1;
+    resize: none;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: $text-main;
+    background: transparent;
+    max-height: 120px;
+    line-height: 1.4;
+    padding: 2px 0;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+  }
+
+  .landing-send-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: $primary;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    .material-symbols-outlined {
+      font-size: 17px;
+    }
+
+    .spinning-icon {
+      animation: spin 1s linear infinite;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.landing-error {
+  width: 100%;
+  text-align: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: $rose-light;
+  color: $rose;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.landing-help {
+  text-align: center;
+  max-width: 480px;
+
+  p {
+    margin: 4px 0;
+    font-size: 12.5px;
+    color: $text-muted;
+    line-height: 1.5;
+
+    strong {
+      color: $text-secondary;
+    }
+  }
+}
+
+/* ---- Pretty summary of "Sistema & Ambiente" (from Configurações) ---- */
+
+$emerald: #059669;
+$emerald-light: #ecfdf5;
+$amber: #b45309;
+$amber-light: #fffbeb;
+
+.landing-config-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid $card-border;
+  background: #f8fafc;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+
+  &.is-ready .sys-summary-icon {
+    color: $emerald;
+  }
+
+  .landing-target-toggle {
+    justify-content: center;
+  }
+}
+
+.config-block-divider {
+  height: 1px;
+  background: $card-border;
+  margin: 0 -4px;
+}
+
+.landing-sys-summary {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+
+  .sys-summary-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sys-summary-icon {
+    font-size: 18px;
+    color: $amber;
+    flex-shrink: 0;
+  }
+
+  .sys-summary-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  .sys-summary-link {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: $primary;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    .material-symbols-outlined {
+      font-size: 14px;
+    }
+  }
+
+  .sys-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .sys-summary-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid $card-border;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: $text-muted;
+
+    .item-type-icon {
+      font-size: 17px;
+      color: $text-muted;
+    }
+
+    .item-status-icon {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      font-size: 13px;
+      background: #fff;
+      border-radius: 50%;
+      color: $amber;
+    }
+
+    &.is-pass {
+      color: $emerald;
+      background: $emerald-light;
+      border-color: transparent;
+
+      .item-type-icon {
+        color: $emerald;
+      }
+
+      .item-status-icon {
+        color: $emerald;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* "No target configured" prompt (App x Site), shown before first submit */
+.target-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.target-prompt-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 320px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  text-align: center;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  p {
+    margin: 0 0 18px;
+    font-size: 12.5px;
+    color: $text-muted;
+    line-height: 1.5;
+  }
+
+  .target-prompt-options {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+
+    .target-prompt-option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 16px 8px;
+      border: 1.5px solid $card-border;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: $text-secondary;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+
+      .material-symbols-outlined {
+        font-size: 26px;
+        color: $primary;
+      }
+
+      &:hover {
+        border-color: $primary;
+        background: #eff6ff;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .target-prompt-cancel {
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover {
+      color: $text-secondary;
+      text-decoration: underline;
+    }
+  }
+}

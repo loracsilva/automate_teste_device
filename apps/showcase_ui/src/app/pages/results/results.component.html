@@ -1,0 +1,333 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="results-container">
+  <!-- Left: Session List -->
+  <aside class="results-sidebar glass-panel">
+    <div class="sidebar-header">
+      <div class="sidebar-header-row">
+        <div>
+          <h2 class="sidebar-title">Resultados</h2>
+          <p class="sidebar-subtitle">Histórico de testes e evidências</p>
+        </div>
+        <button
+          type="button"
+          class="export-report-btn"
+          [disabled]="isExporting() || filteredSessions().length === 0"
+          title="Exportar relatório completo (HTML) dos testes listados"
+          (click)="exportReport()"
+        >
+          <span class="material-symbols-outlined">download</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary stat chips -->
+    <div class="summary-stats-row">
+      <div class="stat-chip stat-total">
+        <span class="stat-value">{{ summary().total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-chip stat-pass">
+        <span class="stat-value">{{ summary().passed }}</span>
+        <span class="stat-label">Aprovados</span>
+      </div>
+      <div class="stat-chip stat-fail">
+        <span class="stat-value">{{ summary().failed }}</span>
+        <span class="stat-label">Falhos</span>
+      </div>
+      <div class="stat-chip stat-running">
+        <span class="stat-value">{{ summary().running }}</span>
+        <span class="stat-label">Rodando</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="sidebar-search-box">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input
+        type="text"
+        class="sidebar-search-input"
+        placeholder="Buscar por objetivo..."
+        [value]="searchQuery()"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+    </div>
+
+    <!-- Filter pills -->
+    <div class="filter-pills-row">
+      <button type="button" class="filter-pill" [class.active]="statusFilter() === 'all'" (click)="setFilter('all')">Todos</button>
+      <button type="button" class="filter-pill pill-pass" [class.active]="statusFilter() === 'completed'" (click)="setFilter('completed')">Aprovados</button>
+      <button type="button" class="filter-pill pill-fail" [class.active]="statusFilter() === 'failed'" (click)="setFilter('failed')">Falhos</button>
+      <button type="button" class="filter-pill pill-running" [class.active]="statusFilter() === 'running'" (click)="setFilter('running')">Rodando</button>
+    </div>
+
+    <!-- Session cards -->
+    <div class="session-list">
+      @if (isLoadingList()) {
+        <div class="list-empty-state">
+          <span class="material-symbols-outlined spin-icon">progress_activity</span>
+          <span>Carregando sessões...</span>
+        </div>
+      } @else if (filteredSessions().length === 0) {
+        <div class="list-empty-state">
+          <span class="material-symbols-outlined">inbox</span>
+          <span>Nenhuma sessão encontrada.</span>
+        </div>
+      } @else {
+        @for (session of filteredSessions(); track session.session_id) {
+          <button
+            type="button"
+            class="session-card"
+            [class.selected]="selectedSessionId() === session.session_id"
+            [class.status-completed]="normalizeStatus(session.status) === 'completed'"
+            [class.status-failed]="normalizeStatus(session.status) === 'failed' || normalizeStatus(session.status) === 'cancelled'"
+            [class.status-running]="normalizeStatus(session.status) === 'running'"
+            (click)="selectSession(session.session_id)"
+          >
+            <div class="session-card-top">
+              <span class="session-status-badge">
+                @switch (normalizeStatus(session.status)) {
+                  @case ('completed') { <span class="material-symbols-outlined">check_circle</span> }
+                  @case ('running') { <span class="material-symbols-outlined spin-icon">progress_activity</span> }
+                  @default { <span class="material-symbols-outlined">cancel</span> }
+                }
+                <span>{{ statusLabel(session.status) }}</span>
+              </span>
+              <span class="session-date">{{ formatDate(session.start_time) }}</span>
+            </div>
+            <p class="session-goal">{{ session.initial_goal || 'Sem objetivo definido' }}</p>
+            <div class="session-card-meta">
+              @if (session.model_info?.name) {
+                <span class="meta-pill">{{ session.model_info?.name }}</span>
+              }
+              <span class="meta-pill">{{ formatDuration(session) }}</span>
+            </div>
+          </button>
+        }
+      }
+    </div>
+  </aside>
+
+  <!-- Right: Detail Panel -->
+  <main class="results-detail glass-panel">
+    @if (!selectedSession()) {
+      <div class="detail-empty-state">
+        <span class="material-symbols-outlined empty-icon">fact_check</span>
+        <h3>Selecione uma sessão</h3>
+        <p>Escolha um teste na lista ao lado para ver evidências, vídeo e o checklist de resultados.</p>
+      </div>
+    } @else {
+      <div class="detail-header"
+        [class.header-pass]="normalizeStatus(selectedSession()!.status) === 'completed'"
+        [class.header-fail]="normalizeStatus(selectedSession()!.status) === 'failed' || normalizeStatus(selectedSession()!.status) === 'cancelled'"
+        [class.header-running]="normalizeStatus(selectedSession()!.status) === 'running'"
+      >
+        <div class="detail-header-top">
+          <span class="detail-status-badge">
+            @switch (normalizeStatus(selectedSession()!.status)) {
+              @case ('completed') { <span class="material-symbols-outlined">check_circle</span> }
+              @case ('running') { <span class="material-symbols-outlined spin-icon">progress_activity</span> }
+              @default { <span class="material-symbols-outlined">cancel</span> }
+            }
+            {{ statusLabel(selectedSession()!.status) }}
+          </span>
+          <span class="detail-date">{{ formatDate(selectedSession()!.start_time) }} · {{ formatDuration(selectedSession()!) }}</span>
+        </div>
+        <h1 class="detail-goal">{{ selectedSession()!.initial_goal }}</h1>
+        <div class="detail-meta-row">
+          @if (selectedSession()!.device_serial) {
+            <span class="detail-meta-item"><span class="material-symbols-outlined">phone_android</span>{{ selectedSession()!.device_serial }}</span>
+          }
+          @if (selectedSession()!.model_info?.name) {
+            <span class="detail-meta-item"><span class="material-symbols-outlined">smart_toy</span>{{ selectedSession()!.model_info?.name }}</span>
+          }
+          <button
+            type="button"
+            class="export-session-btn"
+            [disabled]="isExporting()"
+            (click)="exportSelectedSessionReport()"
+          >
+            <span class="material-symbols-outlined">download</span>
+            Exportar relatório
+          </button>
+        </div>
+      </div>
+
+      @if (isLoadingDetail()) {
+        <div class="detail-loading">
+          <span class="material-symbols-outlined spin-icon">progress_activity</span>
+          <span>Carregando evidências...</span>
+        </div>
+      }
+
+      <!-- Final agent report -->
+      @if (finalReport()) {
+        <section class="detail-section report-card" [class.report-pass]="finalReport()!.status === 'completed'" [class.report-fail]="finalReport()!.status !== 'completed'">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">summarize</span>
+            <h3>Resultado Final</h3>
+          </div>
+          <p class="report-text">{{ finalReport()!.explanation || 'Sem explicação registrada.' }}</p>
+        </section>
+      }
+
+      <!-- Errors -->
+      @if (runErrors().length > 0) {
+        <section class="detail-section errors-card">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon error-icon">error</span>
+            <h3>Erros</h3>
+          </div>
+          <ul class="errors-list">
+            @for (err of runErrors(); track $index) {
+              <li class="error-item">
+                @if (err.stepNumber) { <b>Passo {{ err.stepNumber }}:</b> }
+                {{ err.message }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Checklist (Pro mode checker verdicts) -->
+      @if (checklist().length > 0) {
+        <section class="detail-section">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">checklist</span>
+            <h3>Checklist de Verificação</h3>
+          </div>
+          <ul class="checklist-list">
+            @for (item of checklist(); track item.id) {
+              <li class="checklist-item" [class.item-passed]="item.status === 'passed'" [class.item-failed]="item.status === 'failed'" [class.item-inconclusive]="item.status === 'inconclusive'">
+                <span class="material-symbols-outlined check-icon">
+                  {{ item.status === 'passed' ? 'check_circle' : item.status === 'failed' ? 'cancel' : 'help' }}
+                </span>
+                <div class="checklist-item-text">
+                  <span class="checklist-label">{{ item.label }}</span>
+                  @if (item.message) {
+                    <span class="checklist-message">{{ item.message }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Video -->
+      @if (video()?.has_video && video()?.video_url) {
+        <section class="detail-section">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">videocam</span>
+            <h3>Gravação da Sessão</h3>
+          </div>
+          <video #videoPlayerEl class="result-video-player" [src]="video()!.video_url!" controls preload="metadata"></video>
+        </section>
+      } @else if (video()?.status === 'processing') {
+        <section class="detail-section">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">videocam</span>
+            <h3>Gravação da Sessão</h3>
+          </div>
+          <p class="video-processing-note">
+            <span class="material-symbols-outlined spin-icon">progress_activity</span>
+            Vídeo ainda sendo processado...
+          </p>
+        </section>
+      }
+
+      <!-- Evidence gallery -->
+      @if (evidence().length > 0) {
+        <section class="detail-section">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">photo_library</span>
+            <h3>Evidências dos Passos Principais</h3>
+            <span class="evidence-count-badge">{{ highlightedEvidence().length }} principais · {{ evidence().length }} total</span>
+          </div>
+          <div class="evidence-grid">
+            @for (item of highlightedEvidence(); track item.stepId) {
+              <button type="button" class="evidence-card" (click)="openLightbox(item.imageUrl)">
+                <img [src]="item.imageUrl" [alt]="item.label" loading="lazy" />
+                <div class="evidence-card-footer">
+                  <span class="evidence-step-num">#{{ item.stepNumber }}</span>
+                  <span class="evidence-label">{{ item.label }}</span>
+                </div>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Full step-by-step timeline: on-screen outcome, duration and errors per step -->
+      @if (stepsTimeline().length > 0) {
+        <section class="detail-section">
+          <div class="section-header">
+            <span class="material-symbols-outlined section-icon">timeline</span>
+            <h3>Linha do Tempo dos Passos</h3>
+            <span class="evidence-count-badge">{{ stepsTimeline().length }} passo(s)</span>
+          </div>
+          <ol class="steps-timeline">
+            @for (step of stepsTimeline(); track step.stepId) {
+              <li class="timeline-step" [class.step-failed]="step.isFailed">
+                <span class="timeline-step-num">{{ step.stepNumber }}</span>
+                @if (step.imageUrl) {
+                  <button type="button" class="timeline-step-thumb" (click)="openLightbox(step.imageUrl!)">
+                    <img [src]="step.imageUrl" [alt]="step.actionLabel" loading="lazy" />
+                  </button>
+                }
+                <div class="timeline-step-body">
+                  <div class="timeline-step-top">
+                    <span class="timeline-step-action">{{ step.actionLabel }}</span>
+                    <span class="timeline-step-timing">
+                      {{ formatTime(step.timestamp) }}
+                      @if (formatStepDuration(step.durationSeconds)) { · {{ formatStepDuration(step.durationSeconds) }} }
+                    </span>
+                  </div>
+                  @if (step.description) {
+                    <p class="timeline-step-description">{{ step.description }}</p>
+                  }
+                  @if (step.videoOffsetSeconds !== null) {
+                    <button type="button" class="timeline-step-video-link" (click)="seekVideoTo(step.videoOffsetSeconds)" title="Ir para este momento no vídeo">
+                      <span class="material-symbols-outlined">play_circle</span>
+                      {{ formatVideoOffset(step.videoOffsetSeconds) }} no vídeo
+                    </button>
+                  }
+                  @if (step.errorMessage) {
+                    <p class="timeline-step-error">
+                      <span class="material-symbols-outlined">warning</span>
+                      {{ step.errorMessage }}
+                    </p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    }
+  </main>
+
+  <!-- Lightbox overlay -->
+  @if (lightboxImage()) {
+    <div class="lightbox-overlay" (click)="closeLightbox()">
+      <button type="button" class="lightbox-close" (click)="closeLightbox()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img [src]="lightboxImage()" class="lightbox-image" (click)="$event.stopPropagation()" />
+    </div>
+  }
+</div>

@@ -1,0 +1,99 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="ado-import-page">
+  <header class="ado-page-header">
+    <div>
+      <h1>Importação ADO</h1>
+      <p>Primeiro revise o que foi importado. Só depois você organiza a sequência, contexto, massa e dispara a execução.</p>
+    </div>
+    @if (state.hasData()) {
+      <button type="button" class="btn-reset-import" (click)="state.resetImport()">
+        <span class="material-symbols-outlined">delete_sweep</span>
+        <span>Limpar tudo</span>
+      </button>
+    }
+  </header>
+
+  <div class="ado-page-body">
+    <!-- Upload stays available even after an import: a new spreadsheet is
+         added onto what's already there, never replaces it. -->
+    <label class="ado-upload-dropzone" [class.is-busy]="state.isParsing()" [class.is-compact]="state.hasData()">
+      <input type="file" accept=".xlsx,.xlsm" (change)="onFileSelected($event)" [disabled]="state.isParsing()" />
+      @if (state.isParsing()) {
+        <span class="material-symbols-outlined spin-icon">progress_activity</span>
+        <span>Processando planilha...</span>
+      } @else if (state.hasData()) {
+        <span class="material-symbols-outlined">upload_file</span>
+        <span>Importar outra planilha .xlsx do ADO (mantém o que já foi importado)</span>
+      } @else {
+        <span class="material-symbols-outlined">upload_file</span>
+        <span>Clique para selecionar o arquivo .xlsx do ADO</span>
+        <span class="dropzone-hint">Colunas esperadas: Title, Test Step, Step Action, Step Expected</span>
+      }
+    </label>
+    @if (state.parseError()) {
+      <div class="import-error-msg">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ state.parseError() }}</span>
+      </div>
+    }
+
+    @if (state.hasData()) {
+      <!-- Read-only review of what was imported. Ordering/context/execution lives on the "Casos de Teste" tab. -->
+      <div class="review-summary-bar">
+        <span>{{ state.groups().length }} User Stories importadas, {{ state.allCases().length }} casos de teste no total.</span>
+      </div>
+
+      <div class="plan-card-list">
+        @for (group of state.groups(); track group.usKey) {
+          <div class="plan-card is-review-only">
+            <div class="plan-card-header" (click)="state.toggleGroupExpanded(group.usKey)">
+              <span class="material-symbols-outlined plan-icon">folder</span>
+              <div class="plan-card-title-block">
+                <span class="plan-card-title">{{ group.usTitle }}</span>
+                <span class="plan-card-subtitle">{{ group.cases.length }} caso(s)</span>
+              </div>
+              <span class="material-symbols-outlined expand-chevron">{{ group.expanded ? 'expand_less' : 'expand_more' }}</span>
+            </div>
+
+            @if (group.expanded) {
+              <div class="plan-card-body">
+                <div class="plan-case-list">
+                  @for (case of group.cases; track case.id) {
+                    <div class="plan-case-card is-review-only">
+                      <div class="plan-case-row">
+                        <span class="plan-case-title">{{ case.case_title }}</span>
+                        <span class="plan-case-steps-badge">{{ case.step_count }} passos</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ado-sticky-footer">
+        <button type="button" class="btn-run-import" (click)="goToTestCases()">
+          <span class="material-symbols-outlined">arrow_forward</span>
+          <span>Importar e ir para Casos de Teste</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>
