@@ -43,7 +43,12 @@ _COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "title": ("title", "test case title"),
     "step_no": ("test step", "step", "step no", "step #", "step number"),
     "action": ("step action", "action", "test step action"),
-    "expected": ("step expected result", "expected result", "test step expected result", "step expected"),
+    "expected": (
+        "step expected result",
+        "expected result",
+        "test step expected result",
+        "step expected",
+    ),
     "area_path": ("area path",),
     "priority": ("priority",),
 }
@@ -69,7 +74,9 @@ class AdoTestCase:
 
     @property
     def goal(self) -> str:
-        header = self.title if self.id == self.title else f"Caso de teste ADO #{self.id}: {self.title}"
+        header = (
+            self.title if self.id == self.title else f"Caso de teste ADO #{self.id}: {self.title}"
+        )
         lines = [header, "", "Execute estes passos no aplicativo, em ordem:"]
         for step in self.steps:
             lines.append(f"{step.step_no}. {step.action}")

@@ -77,7 +77,9 @@ class FlowRepository:
             conn.commit()
         return {"id": flow_id, "name": name, "steps": steps, "created_at": now, "updated_at": now}
 
-    def update_flow(self, flow_id: str, name: str, steps: list[dict[str, Any]]) -> dict[str, Any] | None:
+    def update_flow(
+        self, flow_id: str, name: str, steps: list[dict[str, Any]]
+    ) -> dict[str, Any] | None:
         now = time.time()
         with db_session() as conn:
             self._ensure_table(conn)

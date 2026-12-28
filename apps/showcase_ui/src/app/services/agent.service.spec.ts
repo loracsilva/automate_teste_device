@@ -174,6 +174,10 @@ describe('AgentService live LLM retry timeline', () => {
       status: 'running'
     }]);
     const selectSpy = spyOn(service, 'selectSession');
+    // runTask auto-opens the live stream for the session it just started;
+    // that is unrelated to what this test verifies, so isolate it here the
+    // same way selectSession is isolated above.
+    spyOn(service, 'openVideoPlayer');
 
     service.runTask('test goal').subscribe();
 

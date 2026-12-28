@@ -116,8 +116,8 @@ def _clear_macos_hidden_site_packages() -> None:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug(f"Could not clear hidden flag on .venv site-packages: {exc}")
 
 
 def spawn_daemon(

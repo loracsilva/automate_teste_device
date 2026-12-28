@@ -344,9 +344,10 @@ def _record_step_evidence(
         from artemis.utils.step_evidence import render_step_evidence_image
 
         actions = [item for item in execution if isinstance(item, dict)]
-        description = "; ".join(
-            format_action_clean(_model_facing_action(ctx, item)) for item in actions
-        ) or "Nenhuma ação executada"
+        description = (
+            "; ".join(format_action_clean(_model_facing_action(ctx, item)) for item in actions)
+            or "Nenhuma ação executada"
+        )
 
         success = status == "dispatched"
         result_text = (

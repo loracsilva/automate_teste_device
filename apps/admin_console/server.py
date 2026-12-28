@@ -83,7 +83,18 @@ try:
     from admin_console.database.repositories.session_repository import session_repo
     from admin_console.database.repositories.step_repository import step_repo
     from admin_console.database.repositories.trace_repository import trace_repo
-    from admin_console.routers import flows, media, replay, reports, sessions, steps, stream, system, tasks, test_import
+    from admin_console.routers import (
+        flows,
+        media,
+        replay,
+        reports,
+        sessions,
+        steps,
+        stream,
+        system,
+        tasks,
+        test_import,
+    )
     from admin_console.routers.replay import replay_manager
     from admin_console.services.ipc_service import ipc_service
     from admin_console.services.media_service import media_service
@@ -93,7 +104,18 @@ except ImportError:
     from apps.admin_console.core.security import SameOriginBoundaryMiddleware
     from apps.admin_console.core.state import state
     from apps.admin_console.database.repositories.session_repository import session_repo
-    from apps.admin_console.routers import flows, media, replay, reports, sessions, steps, stream, system, tasks, test_import
+    from apps.admin_console.routers import (
+        flows,
+        media,
+        replay,
+        reports,
+        sessions,
+        steps,
+        stream,
+        system,
+        tasks,
+        test_import,
+    )
     from apps.admin_console.routers.replay import replay_manager
     from apps.admin_console.services.ipc_service import ipc_service
     from apps.admin_console.services.model_service import model_service

@@ -151,7 +151,9 @@ def _step_is_failed(step: dict[str, Any], action: dict[str, Any]) -> bool:
         execution = result.get("execution")
         if isinstance(execution, list) and execution:
             first = execution[0] or {}
-            if isinstance(first, dict) and (first.get("status") in ("failed", "error") or first.get("error")):
+            if isinstance(first, dict) and (
+                first.get("status") in ("failed", "error") or first.get("error")
+            ):
                 return True
     return False
 
@@ -184,7 +186,9 @@ def _fmt_video_offset(seconds: float | None) -> str | None:
 
 
 def _step_description(step: dict[str, Any], action: dict[str, Any]) -> str | None:
-    thinking = (step.get("operator_native_thinking") or step.get("operator_raw_thinking") or "").strip()
+    thinking = (
+        step.get("operator_native_thinking") or step.get("operator_raw_thinking") or ""
+    ).strip()
     if thinking:
         return thinking if len(thinking) <= 260 else thinking[:260].rstrip() + "…"
     args = action.get("args") if isinstance(action.get("args"), dict) else {}
@@ -202,7 +206,9 @@ def _args_preview(args: Any) -> list[tuple[str, str]]:
         return []
     items: list[tuple[str, str]] = []
     for key, value in list(args.items())[:_ARGS_PREVIEW_LIMIT]:
-        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+        text = (
+            value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+        )
         if len(text) > _ARGS_VALUE_TRUNCATE:
             text = text[:_ARGS_VALUE_TRUNCATE] + "…"
         items.append((str(key), text))

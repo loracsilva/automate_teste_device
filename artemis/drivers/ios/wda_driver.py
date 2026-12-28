@@ -125,8 +125,7 @@ class IosWdaDriver(BaseDeviceDriver):
                 import wda  # facebook-wda
             except ImportError as e:
                 raise RuntimeError(
-                    "iOS driver requires the 'wda' (facebook-wda) package: "
-                    "pip install facebook-wda"
+                    "iOS driver requires the 'wda' (facebook-wda) package: pip install facebook-wda"
                 ) from e
             self._client = wda.Client(self._wda_url)
         return self._client

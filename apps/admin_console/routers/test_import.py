@@ -94,7 +94,9 @@ class RunSequenceRequest(BaseModel):
 def _build_effective_goal(case: AdoCasePayload) -> str:
     sections = []
     if case.order_index and case.sequence_total:
-        sections.append(f"Sequência de execução planejada: passo {case.order_index} de {case.sequence_total}.")
+        sections.append(
+            f"Sequência de execução planejada: passo {case.order_index} de {case.sequence_total}."
+        )
     if case.context and case.context.strip():
         sections.append(f"Contexto e instruções adicionais para este caso:\n{case.context.strip()}")
     sections.append(case.goal)
@@ -106,7 +108,9 @@ def _build_effective_goal(case: AdoCasePayload) -> str:
 def _build_sequence_goal(item: SequenceItemPayload) -> str:
     sections = []
     if item.order_index and item.sequence_total:
-        sections.append(f"Sequência de execução planejada: passo {item.order_index} de {item.sequence_total}.")
+        sections.append(
+            f"Sequência de execução planejada: passo {item.order_index} de {item.sequence_total}."
+        )
     prefix = "Fluxo" if item.kind == "flow" else "Caso de teste"
     sections.append(f"{prefix}: {item.label}")
     if item.context and item.context.strip():
@@ -132,7 +136,9 @@ async def _resolve_device_serial(explicit: str | None) -> str | None:
 async def parse_ado_spreadsheet(file: UploadFile = File(...)):
     """Parse an uploaded ADO Test Plan "Export to Excel" workbook into test cases."""
     if not file.filename or not file.filename.lower().endswith((".xlsx", ".xlsm")):
-        raise HTTPException(status_code=400, detail="Envie um arquivo .xlsx exportado do Test Plans do ADO.")
+        raise HTTPException(
+            status_code=400, detail="Envie um arquivo .xlsx exportado do Test Plans do ADO."
+        )
     content = await file.read()
     try:
         cases = parse_ado_test_plan_xlsx(content)

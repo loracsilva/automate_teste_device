@@ -67,7 +67,9 @@ def render_step_evidence_image(
     body_font = _load_font(max(12, width // 56))
 
     heading = f"Passo {step_number}" if step_number is not None else "Passo"
-    action_lines = textwrap.wrap(action_description or "Ação sem descrição", width=_WRAP_WIDTH) or [""]
+    action_lines = textwrap.wrap(action_description or "Ação sem descrição", width=_WRAP_WIDTH) or [
+        ""
+    ]
     result_lines = textwrap.wrap(result_text or "", width=_WRAP_WIDTH)
 
     line_height = title_font.size + 6
