@@ -1,0 +1,328 @@
+/**
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+$font-sans: 'Google Sans Text', 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$bg-base: #f1f3f6;
+$card-bg: #ffffff;
+$card-border: #e2e8f0;
+
+$text-main: #0f172a;
+$text-secondary: #475569;
+$text-muted: #94a3b8;
+
+$primary: #2563eb;
+$rose: #dc2626;
+$rose-light: #fef2f2;
+
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: $font-sans;
+  background: $bg-base;
+}
+
+.flows-page {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.flows-page-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 32px 16px;
+  border-bottom: 1px solid $card-border;
+  background: $card-bg;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: $text-muted;
+    max-width: 560px;
+  }
+}
+
+.btn-new-flow {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  background: $primary;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+
+  &:hover {
+    background: #1d4ed8;
+  }
+}
+
+.flows-page-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.flows-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  border: 1px dashed $card-border;
+  border-radius: 14px;
+  color: $text-muted;
+  text-align: center;
+  font-size: 13px;
+
+  .material-symbols-outlined {
+    font-size: 30px;
+  }
+}
+
+.flow-editor-card {
+  border: 1px solid $card-border;
+  border-radius: 12px;
+  background: $card-bg;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: $text-secondary;
+  margin-top: 6px;
+}
+
+.field-input {
+  width: 100%;
+  border: 1px solid $card-border;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  color: $text-main;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: $primary;
+  }
+}
+
+.flow-step-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flow-step-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .step-no-badge {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: $primary;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.btn-remove-step {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  display: flex;
+
+  &:hover {
+    color: $rose;
+  }
+}
+
+.btn-add-step {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: $primary;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  font-family: inherit;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.flow-error-msg {
+  font-size: 12px;
+  font-weight: 600;
+  color: $rose;
+}
+
+.flow-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-cancel-flow {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid $card-border;
+  background: #fff;
+  color: $text-secondary;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-save-flow {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: $primary;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flow-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid $card-border;
+  border-radius: 12px;
+  background: $card-bg;
+}
+
+.flow-card-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  .flow-icon {
+    color: $primary;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .flow-card-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  .flow-card-subtitle {
+    display: block;
+    font-size: 11px;
+    color: $text-muted;
+  }
+}
+
+.flow-card-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+
+  button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .material-symbols-outlined {
+      font-size: 17px;
+    }
+
+    &:hover {
+      background: #f1f5f9;
+      color: $text-main;
+    }
+  }
+}

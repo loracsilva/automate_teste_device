@@ -29,50 +29,17 @@
   <!-- Main Content Layout -->
   <main class="home-content">
     
-    <!-- Task entry section -->
+    <!-- Config entry section -->
     <section class="hero-section">
       <h1 class="hero-title">
-        What would you like to do on your phone?
+        Configuração do Sistema & Pré-requisitos
       </h1>
     </section>
 
-    <!-- Top View Mode Stepper / Tab Switcher (Frosted Glass Segmented Control matching top-left nav) -->
-    <div class="mode-tabs-container">
-      <div class="mode-tabs">
-        <button
-          type="button"
-          class="mode-tab-btn"
-          [class.active]="activeTab() === 'diagnostics'"
-          (click)="setTab('diagnostics')"
-        >
-          @if (isReady()) {
-            <span class="material-symbols-outlined tab-icon icon-ready">check_circle</span>
-          } @else {
-            <span class="material-symbols-outlined tab-icon">tune</span>
-          }
-          <span class="tab-label">System Setup & Prerequisites</span>
-        </button>
-
-        <button
-          type="button"
-          class="mode-tab-btn"
-          [class.active]="activeTab() === 'launcher'"
-          (click)="setTab('launcher')"
-        >
-          @if (!isReady()) {
-            <span class="material-symbols-outlined tab-icon icon-locked">lock</span>
-          } @else {
-            <span class="material-symbols-outlined tab-icon">rocket_launch</span>
-          }
-          <span class="tab-label">Launch Autonomous Task</span>
-        </button>
-      </div>
-    </div>
-
     <!-- ========================================================================= -->
-    <!-- VIEW 1: SYSTEM SETUP & FOOLPROOF STEP-BY-STEP GUIDANCE                    -->
+    <!-- SYSTEM SETUP & FOOLPROOF STEP-BY-STEP GUIDANCE                             -->
     <!-- ========================================================================= -->
-    @if (activeTab() === 'diagnostics') {
+    @if (true) {
       <section class="setup-guide-view">
 
 <!-- =================================================================== -->
@@ -90,9 +57,9 @@
     </div>
     <div class="step-info">
       <div class="step-title-row">
-        <h3 class="step-title">System & Environment</h3>
+        <h3 class="step-title">Sistema & Ambiente</h3>
       </div>
-      <p class="step-desc">Core tools, Android debug bridge, and video recording runtime</p>
+      <p class="step-desc">Ferramentas principais, Android Debug Bridge e runtime de gravação de vídeo</p>
     </div>
 
     <button
@@ -100,10 +67,10 @@
       class="btn-header-action"
       [disabled]="isRefreshingDiagnostics()"
       (click)="refreshReadiness()"
-      title="Re-check all system dependencies"
+      title="Reverificar todas as dependências do sistema"
     >
       <span class="material-symbols-outlined" [class.spinning]="isRefreshingDiagnostics()">refresh</span>
-      <span>{{ isRefreshingDiagnostics() ? 'Checking...' : 'Re-check' }}</span>
+      <span>{{ isRefreshingDiagnostics() ? 'Verificando...' : 'Reverificar' }}</span>
     </button>
   </div>
 
@@ -117,7 +84,7 @@
         </div>
         <div class="install-bar-text">
           <div class="install-bar-title-row">
-            <div class="install-bar-title">Automated Dependency Setup</div>
+            <div class="install-bar-title">Configuração Automática de Dependências</div>
             <div class="os-selector-pills">
               <button type="button" class="os-pill" [class.active]="effectiveOs() === 'linux'"
                 (click)="setSelectedOs('linux')">Linux</button>
@@ -127,7 +94,7 @@
                 (click)="setSelectedOs('windows')">Windows</button>
             </div>
           </div>
-          <div class="install-bar-desc">Run in terminal to install ADB, FFmpeg, scrcpy, and project dependencies:</div>
+          <div class="install-bar-desc">Execute no terminal para instalar ADB, FFmpeg, scrcpy e dependências do projeto:</div>
         </div>
       </div>
       <div class="code-box small-box">
@@ -136,7 +103,7 @@
           (click)="copyToClipboard(oneClickSetupCmd(), 'one_click_deps')">
           <span class="material-symbols-outlined">{{ copiedId() === 'one_click_deps' ? 'check' : 'content_copy'
             }}</span>
-          <span>{{ copiedId() === 'one_click_deps' ? 'Copied!' : 'Copy' }}</span>
+          <span>{{ copiedId() === 'one_click_deps' ? 'Copiado!' : 'Copiar' }}</span>
         </button>
       </div>
     </div>
@@ -153,8 +120,8 @@
             <span class="material-symbols-outlined item-icon">terminal</span>
           </div>
           <div class="item-title-group">
-            <div class="item-name">Python Runtime</div>
-            <div class="item-subtitle">{{ pythonProbe()?.summary || 'Checking…' }}</div>
+            <div class="item-name">Ambiente Python</div>
+            <div class="item-subtitle">{{ pythonProbe()?.summary || 'Verificando…' }}</div>
           </div>
           <div class="item-status">
             <span class="status-dot" [class.dot-pass]="pythonProbe()?.status === 'pass'" [class.dot-fail]="pythonProbe()?.status === 'fail'"></span>
@@ -170,7 +137,7 @@
                 (click)="copyToClipboard('uv python install 3.12', 'py_install')">
                 <span class="material-symbols-outlined">{{ copiedId() === 'py_install' ? 'check' : 'content_copy'
                   }}</span>
-                <span>{{ copiedId() === 'py_install' ? 'Copied!' : 'Copy' }}</span>
+                <span>{{ copiedId() === 'py_install' ? 'Copiado!' : 'Copiar' }}</span>
               </button>
             </div>
           </div>
@@ -186,8 +153,8 @@
             <span class="material-symbols-outlined item-icon">construction</span>
           </div>
           <div class="item-title-group">
-            <div class="item-name">Android Platform-Tools</div>
-            <div class="item-subtitle">{{ !adbProbe() ? 'Checking…' : (adbProbe()?.metadata?.['installed'] ? 'ADB Installed' : 'ADB Missing') }}</div>
+            <div class="item-name">Ferramentas de Plataforma Android</div>
+            <div class="item-subtitle">{{ !adbProbe() ? 'Verificando…' : (adbProbe()?.metadata?.['installed'] ? 'ADB Instalado' : 'ADB Ausente') }}</div>
           </div>
           <div class="item-status">
             <span class="status-dot" [class.dot-pass]="adbProbe()?.metadata?.['installed']" [class.dot-fail]="adbProbe()?.status === 'fail'"></span>
@@ -203,7 +170,7 @@
                 (click)="copyToClipboard(adbInstallCmd(), 'env_adb_cmd')">
                 <span class="material-symbols-outlined">{{ copiedId() === 'env_adb_cmd' ? 'check' : 'content_copy'
                   }}</span>
-                <span>{{ copiedId() === 'env_adb_cmd' ? 'Copied!' : 'Copy' }}</span>
+                <span>{{ copiedId() === 'env_adb_cmd' ? 'Copiado!' : 'Copiar' }}</span>
               </button>
             </div>
           </div>
@@ -219,8 +186,8 @@
             <span class="material-symbols-outlined item-icon">tune</span>
           </div>
           <div class="item-title-group">
-            <div class="item-name">System Configuration</div>
-            <div class="item-subtitle">{{ configProbe()?.summary || 'Config Valid' }}</div>
+            <div class="item-name">Configuração do Sistema</div>
+            <div class="item-subtitle">{{ configProbe()?.summary || 'Configuração Válida' }}</div>
           </div>
           <div class="item-status">
             <span class="status-dot" [class.dot-pass]="configProbe()?.status === 'pass'" [class.dot-fail]="configProbe()?.status === 'fail'"></span>
@@ -236,7 +203,7 @@
                 (click)="copyToClipboard('artemis init', 'cfg_init')">
                 <span class="material-symbols-outlined">{{ copiedId() === 'cfg_init' ? 'check' : 'content_copy'
                   }}</span>
-                <span>{{ copiedId() === 'cfg_init' ? 'Copied!' : 'Copy' }}</span>
+                <span>{{ copiedId() === 'cfg_init' ? 'Copiado!' : 'Copiar' }}</span>
               </button>
             </div>
           </div>
@@ -252,7 +219,7 @@
             <span class="material-symbols-outlined item-icon">videocam</span>
           </div>
           <div class="item-title-group">
-            <div class="item-name">Video Toolchain</div>
+            <div class="item-name">Toolchain de Vídeo</div>
             <div class="item-subtitle">{{ toolchainProbe()?.summary || 'FFmpeg & scrcpy' }}</div>
           </div>
           <div class="item-status">
@@ -269,7 +236,7 @@
                 (click)="copyToClipboard(toolchainInstallCmd(), 'install_toolchain')">
                 <span class="material-symbols-outlined">{{ copiedId() === 'install_toolchain' ? 'check' : 'content_copy'
                   }}</span>
-                <span>{{ copiedId() === 'install_toolchain' ? 'Copied!' : 'Copy' }}</span>
+                <span>{{ copiedId() === 'install_toolchain' ? 'Copiado!' : 'Copiar' }}</span>
               </button>
             </div>
           </div>
@@ -281,381 +248,6 @@
   </div>
 </div>
 
-<!-- =================================================================== -->
-<!-- STEP 2: AI MODEL SETUP                                              -->
-<!-- =================================================================== -->
-<div class="guide-card" [class.card-pass]="isCredentialsReady()" [class.card-warn]="!isCredentialsReady()">
-
-  <div class="guide-card-header">
-    <div class="step-badge" [class.step-pass]="isCredentialsReady()">
-      @if (isCredentialsReady()) {
-      <span class="material-symbols-outlined step-check-icon">check</span>
-      } @else {
-      <span>2</span>
-      }
-    </div>
-    <div class="step-info">
-      <div class="step-title-row">
-        <h3 class="step-title">AI Model Setup</h3>
-      </div>
-      <p class="step-desc">Google Gemini or custom LLM providers (OpenAI, Claude, Ollama)</p>
-    </div>
-  </div>
-
-  <div class="guide-card-body">
-    <!-- 2 Big Visual Choice Cards -->
-    <div class="model-choice-cards-row">
-      <!-- Card 1: Gemini (Recommended) -->
-      <div class="choice-card" [class.selected]="modelSetupMode() === 'gemini'" (click)="setModelSetupMode('gemini')">
-        <div class="choice-card-top">
-          <div class="choice-radio">
-            <span class="radio-dot" [class.checked]="modelSetupMode() === 'gemini'"></span>
-          </div>
-          <div class="choice-icon-wrap">
-            <svg class="brand-svg gemini-svg" viewBox="0 0 24 24" fill="none">
-              <defs>
-                <linearGradient id="geminiChoiceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#4285F4" />
-                  <stop offset="50%" stop-color="#9B72CB" />
-                  <stop offset="100%" stop-color="#D96570" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M12 2C12 7.523 7.523 12 2 12C7.523 12 12 16.477 12 22C12 16.477 16.477 12 22 12C16.477 12 12 7.523 12 2Z"
-                fill="url(#geminiChoiceGrad)" />
-            </svg>
-          </div>
-          <div class="choice-text">
-            <div class="choice-title-row">
-              <span class="choice-title">Google Gemini</span>
-              <span class="tag-badge tag-rec">Recommended</span>
-            </div>
-            <p class="choice-desc">Fast multimodal reasoning with free API key from Google AI Studio.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 2: Custom Configuration -->
-      <div class="choice-card" [class.selected]="modelSetupMode() === 'custom'" (click)="setModelSetupMode('custom')">
-        <div class="choice-card-top">
-          <div class="choice-radio">
-            <span class="radio-dot" [class.checked]="modelSetupMode() === 'custom'"></span>
-          </div>
-          <div class="choice-icon-wrap icon-gear">
-            <span class="material-symbols-outlined">tune</span>
-          </div>
-          <div class="choice-text">
-            <div class="choice-title-row">
-              <span class="choice-title">Custom Configuration</span>
-            </div>
-            <p class="choice-desc">Define models in <code>config/artemis.jsonc</code> & keys in <code>.env</code>
-              (OpenAI, Claude, Ollama).</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dynamic Panel Based on Choice -->
-    @if (modelSetupMode() === 'gemini') {
-    <!-- 1. Gemini API Key Box -->
-    <div class="credentials-input-box">
-      <div class="input-box-header">
-        <div class="header-label">
-          <span class="material-symbols-outlined label-icon">vpn_key</span>
-          <span>Enter Gemini API Key:</span>
-        </div>
-        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
-          class="btn-header-link">
-          <span class="material-symbols-outlined">open_in_new</span>
-          <span>Get Free API Key (Google AI Studio)</span>
-        </a>
-      </div>
-
-      <div class="unified-key-row">
-        <div class="unified-key-wrapper">
-          <span class="material-symbols-outlined key-prefix-icon">key</span>
-          <input [type]="showGeminiKey() ? 'text' : 'password'" class="unified-key-input"
-            [class.is-masked]="!showGeminiKey()" [ngModel]="geminiKeyInput()"
-            (ngModelChange)="onGeminiKeyChange($event)" placeholder="Enter Gemini API Key (e.g. AIzaSy...)"
-            spellcheck="false" autocomplete="off" />
-
-          <!-- Visibility Toggle -->
-          <button type="button" class="btn-icon-action" [title]="showGeminiKey() ? 'Mask Key' : 'Show Plaintext'"
-            (click)="toggleGeminiKeyVisibility()">
-            <span class="material-symbols-outlined">
-              {{ showGeminiKey() ? 'visibility_off' : 'visibility' }}
-            </span>
-          </button>
-
-          <!-- Copy Button -->
-          @if (geminiKeyInput()) {
-          <button type="button" class="btn-icon-action" title="Copy API Key"
-            (click)="copyToClipboard(geminiKeyInput(), 'gemini_key_field')">
-            <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'gemini_key_field'">
-              {{ copiedId() === 'gemini_key_field' ? 'check' : 'content_copy' }}
-            </span>
-          </button>
-          }
-        </div>
-
-        <!-- Save Button -->
-        <button type="button" class="btn-unified-save" [class.btn-dirty]="isGeminiModified()"
-          [disabled]="isSavingGeminiKey() || isTestingGeminiKey() || (!isGeminiModified() && !geminiKeyInput().trim())" (click)="saveGeminiKey()">
-          @if (isSavingGeminiKey()) {
-          <span class="material-symbols-outlined spin">sync</span>
-          <span>{{ geminiKeyInput().trim() ? 'Verifying & Saving...' : 'Clearing...' }}</span>
-          } @else {
-          <span class="material-symbols-outlined">{{ geminiKeyInput().trim() ? 'save' : 'delete_outline' }}</span>
-          <span>{{ !geminiKeyInput().trim() ? 'Clear Key' : (isGeminiModified() ? 'Save & Apply' : 'Save Key') }}</span>
-          }
-        </button>
-
-        <!-- Test Button -->
-        <button type="button" class="btn-unified-test" title="Test if Gemini API key is valid"
-          [disabled]="isTestingGeminiKey() || isSavingGeminiKey() || !geminiKeyInput().trim()" (click)="testGeminiKey()">
-          @if (isTestingGeminiKey()) {
-          <span class="material-symbols-outlined spin">sync</span>
-          <span>Testing...</span>
-          } @else {
-          <span class="material-symbols-outlined">network_check</span>
-          <span>Test Key</span>
-          }
-        </button>
-      </div>
-
-      @if (geminiSaveMessage()) {
-      <div class="feedback-msg success">
-        <span class="material-symbols-outlined">check_circle</span>
-        <span>{{ geminiSaveMessage() }}</span>
-      </div>
-      }
-      @if (geminiSaveError()) {
-      <div class="feedback-msg error">
-        <span class="material-symbols-outlined">error</span>
-        <span>{{ geminiSaveError() }}</span>
-      </div>
-      }
-    </div>
-
-    <!-- 2. OCR Enhancement Option for Gemini Mode -->
-    <div class="ocr-enhancement-card">
-      <div class="ocr-card-toggle-bar" (click)="toggleOcrConfig()">
-        <div class="toggle-bar-left">
-          <span class="material-symbols-outlined icon-ocr">document_scanner</span>
-          <div class="toggle-bar-titles">
-            <span class="ocr-main-title">Optional: Google Cloud Vision OCR</span>
-          </div>
-        </div>
-
-        <div class="toggle-bar-right">
-          @if (isOcrConfigured()) {
-            <span class="status-dot dot-pass" title="OCR Configured"></span>
-          }
-          <span class="material-symbols-outlined caret-icon">
-            {{ showOcrConfig() ? 'expand_less' : 'expand_more' }}
-          </span>
-        </div>
-      </div>
-      
-      @if (showOcrConfig()) {
-      <div class="ocr-content-body">
-        <p class="ocr-help-desc">
-          Provides screen text coordinate grounding to improve element detection and interaction accuracy on text-heavy apps.
-        </p>
-
-        <!-- Input Box -->
-        <div class="credentials-input-box ocr-box">
-          <div class="input-box-header">
-            <div class="header-label">
-              <span class="material-symbols-outlined label-icon">key</span>
-              <span>Cloud Vision API Key:</span>
-            </div>
-          </div>
-
-          <div class="unified-key-row">
-            <div class="unified-key-wrapper">
-              <span class="material-symbols-outlined key-prefix-icon">key</span>
-              <input [type]="showOcrKey() ? 'text' : 'password'" class="unified-key-input" [class.is-masked]="!showOcrKey()"
-                [ngModel]="ocrKeyInput()" (ngModelChange)="onOcrKeyChange($event)"
-                placeholder="Enter Vision OCR API Key (e.g. AIzaSy...)" spellcheck="false" autocomplete="off" />
-          
-              <!-- Visibility Toggle -->
-              <button type="button" class="btn-icon-action" [title]="showOcrKey() ? 'Mask Key' : 'Show Plaintext'"
-                (click)="toggleOcrKeyVisibility()">
-                <span class="material-symbols-outlined">
-                  {{ showOcrKey() ? 'visibility_off' : 'visibility' }}
-                </span>
-              </button>
-          
-              <!-- Copy Button -->
-              @if (ocrKeyInput()) {
-              <button type="button" class="btn-icon-action" title="Copy API Key"
-                (click)="copyToClipboard(ocrKeyInput(), 'ocr_key_field')">
-                <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'ocr_key_field'">
-                  {{ copiedId() === 'ocr_key_field' ? 'check' : 'content_copy' }}
-                </span>
-              </button>
-              }
-            </div>
-            
-            <!-- Save Button -->
-            <button type="button" class="btn-unified-save" [class.btn-dirty]="isOcrModified()"
-              [disabled]="isSavingOcrKey() || isTestingOcrKey() || (!isOcrModified() && !ocrKeyInput().trim())" (click)="saveOcrKey()">
-              @if (isSavingOcrKey()) {
-              <span class="material-symbols-outlined spin">sync</span>
-              <span>{{ ocrKeyInput().trim() ? 'Verifying & Saving...' : 'Clearing...' }}</span>
-              } @else {
-              <span class="material-symbols-outlined">{{ ocrKeyInput().trim() ? 'save' : 'delete_outline' }}</span>
-              <span>{{ !ocrKeyInput().trim() ? 'Clear Key' : (isOcrModified() ? 'Save & Apply' : 'Save Key') }}</span>
-              }
-            </button>
-
-            <!-- Test Button -->
-            <button type="button" class="btn-unified-test" title="Test if Vision OCR key is valid"
-              [disabled]="isTestingOcrKey() || isSavingOcrKey() || !ocrKeyInput().trim()" (click)="testOcrKey()">
-              @if (isTestingOcrKey()) {
-              <span class="material-symbols-outlined spin">sync</span>
-              <span>Testing...</span>
-              } @else {
-              <span class="material-symbols-outlined">network_check</span>
-              <span>Test Key</span>
-              }
-            </button>
-          </div>
-          
-          @if (ocrSaveMessage()) {
-          <div class="feedback-msg success">
-            <span class="material-symbols-outlined">check_circle</span>
-            <span>{{ ocrSaveMessage() }}</span>
-          </div>
-          }
-          @if (ocrSaveError()) {
-          <div class="feedback-msg error">
-            <span class="material-symbols-outlined">error</span>
-            <span>{{ ocrSaveError() }}</span>
-          </div>
-          }
-        </div>
-      </div>
-      }
-    </div>
-    } @else {
-          <!-- CUSTOM CONFIGURATION & .ENV INSPECTOR (NO OCR HERE) -->
-          <div class="custom-config-inspector">
-
-      <!-- Section 1: Active Model Config (artemis.jsonc) -->
-      <div class="inspector-card">
-        <div class="inspector-card-header">
-          <div class="inspector-header-left">
-            <span class="material-symbols-outlined header-icon">tune</span>
-            <div class="inspector-header-titles">
-              <span class="inspector-title">Active Model Configuration</span>
-              <span class="inspector-subtitle">Defined in
-                <code>{{ modelConfigEnv()?.config_path || 'config/artemis.jsonc' }}</code></span>
-            </div>
-          </div>
-          <div class="inspector-header-actions">
-            <button type="button" class="btn-file-action" title="Copy file path"
-              (click)="copyToClipboard(modelConfigEnv()?.config_path || 'config/artemis.jsonc', 'config_path_btn')"
-            >
-              <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'config_path_btn'">
-                {{ copiedId() === 'config_path_btn' ? 'check' : 'content_copy' }}
-              </span>
-              <span>Copy Path</span>
-              </button>
-              <button type="button" class="btn-file-action btn-toggle-code" (click)="toggleFullConfigFile()">
-                <span class="material-symbols-outlined">
-                  {{ showFullConfigFile() ? 'unfold_less' : 'code' }}
-                </span>
-                <span>{{ showFullConfigFile() ? 'Hide JSONC' : 'View JSONC' }}</span>
-            </button>
-          </div>
-          </div>
-          
-          <!-- Model Summary Row -->
-          <div class="inspector-summary-row">
-            <div class="summary-metric">
-              <span class="metric-label">Default Model</span>
-              <div class="metric-val-pill">
-                <span class="provider-dot"></span>
-                <span class="provider-name">{{ modelConfigEnv()?.default_model?.provider || 'google' }}</span>
-                <span class="model-divider">/</span>
-                <span class="model-name">{{ modelConfigEnv()?.default_model?.model || 'gemini-3.8-flash' }}</span>
-              </div>
-            </div>
-          
-            @if (modelConfigEnv()?.default_model?.fallback) {
-            <div class="summary-metric">
-              <span class="metric-label">Fallback Model</span>
-              <div class="metric-val-pill secondary">
-                <span>{{ modelConfigEnv()?.default_model?.fallback?.provider }}/{{
-                  modelConfigEnv()?.default_model?.fallback?.model }}</span>
-              </div>
-            </div>
-            }
-          
-          </div>
-          
-          <!-- Full JSONC Viewer -->
-          @if (showFullConfigFile()) {
-          <div class="jsonc-viewer-box">
-            <pre class="jsonc-code"><code>{{ modelConfigEnv()?.config_content }}</code></pre>
-          </div>
-          }
-          </div>
-
-      <!-- Section 2: Environment API Keys (.env) -->
-      <div class="inspector-card">
-        <div class="inspector-card-header">
-          <div class="inspector-header-left">
-            <span class="material-symbols-outlined header-icon">vpn_key</span>
-            <div class="inspector-header-titles">
-              <span class="inspector-title">Environment Variables & API Keys</span>
-              <span class="inspector-subtitle">Loaded from <code>{{ modelConfigEnv()?.env_path || '.env' }}</code></span>
-            </div>
-          </div>
-      
-          <button type="button" class="btn-file-action" title="Copy file path"
-            (click)="copyToClipboard(modelConfigEnv()?.env_path || '.env', 'env_path_btn')">
-          <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'env_path_btn'">
-            {{ copiedId() === 'env_path_btn' ? 'check' : 'content_copy' }}
-          </span>
-          <span>Copy Path</span>
-          </button>
-        </div>
-        
-        <!-- Env Keys Table -->
-        <div class="env-keys-table">
-          @for (envItem of modelConfigEnv()?.env_vars || []; track envItem.name) {
-          <div class="env-key-row" [class.is-configured]="envItem.is_set">
-            <div class="env-name-col">
-              <code class="env-key-name">{{ envItem.name }}</code>
-            </div>
-            <div class="env-status-col">
-              @if (envItem.is_set) {
-              <span class="badge-env-pass">
-                <span class="material-symbols-outlined">check_circle</span>
-                <span>Configured</span>
-                @if (envItem.preview) {
-                <code class="key-preview">({{ envItem.preview }})</code>
-                }
-              </span>
-              } @else {
-              <span class="badge-env-unset">
-                <span class="material-symbols-outlined">radio_button_unchecked</span>
-                <span>Not Set</span>
-              </span>
-              }
-            </div>
-          </div>
-          }
-        </div>
-        </div>
-        
-        </div>
-    }
-    </div>
-    </div>
 
         <!-- =================================================================== -->
         <!-- STEP 3: ANDROID DEVICE & EMULATOR CONNECTION                        -->
@@ -667,14 +259,14 @@
               @if (isDeviceReady()) {
               <span class="material-symbols-outlined step-check-icon">check</span>
               } @else {
-              <span>3</span>
+              <span>2</span>
               }
             </div>
             <div class="step-info">
               <div class="step-title-row">
-                <h3 class="step-title">Android Device & Emulator Connection</h3>
+                <h3 class="step-title">Conexão de Dispositivo Android & Emulador</h3>
               </div>
-              <p class="step-desc">Local emulator, attached phone, wireless device, or another ADB server</p>
+              <p class="step-desc">Emulador local, celular conectado, dispositivo sem fio ou outro servidor ADB</p>
             </div>
 
             <button
@@ -683,7 +275,7 @@
               (click)="toggleConnectionMethods()"
             >
               <span class="material-symbols-outlined">swap_horiz</span>
-              <span>{{ showConnectionMethods() ? 'Hide Options' : 'Change Connection' }}</span>
+              <span>{{ showConnectionMethods() ? 'Ocultar Opções' : 'Trocar Conexão' }}</span>
             </button>
 
             <button
@@ -691,17 +283,33 @@
               class="btn-restart-adb"
               [disabled]="isRestartingAdb()"
               (click)="restartAdbServer()"
-              [title]="isRemoteAdbServer() ? 'Refresh devices without stopping the remote ADB server' : 'Restart local ADB daemon'"
+              [title]="isRemoteAdbServer() ? 'Atualizar dispositivos sem parar o servidor ADB remoto' : 'Reiniciar daemon ADB local'"
             >
               @if (isRestartingAdb()) {
               <span class="material-symbols-outlined spinning">sync</span>
-              <span>Restarting...</span>
+              <span>Reiniciando...</span>
               } @else if (adbRestartFeedback()) {
               <span class="material-symbols-outlined feedback-done">check</span>
               <span class="feedback-text">{{ adbRestartFeedback() }}</span>
               } @else {
               <span class="material-symbols-outlined">sync</span>
-              <span>{{ isRemoteAdbServer() ? 'Refresh Devices' : 'Restart ADB' }}</span>
+              <span>{{ isRemoteAdbServer() ? 'Atualizar Dispositivos' : 'Reiniciar ADB' }}</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="btn-restart-adb btn-disconnect-all"
+              [disabled]="isDisconnectingAllDevices()"
+              (click)="disconnectAllDevices()"
+              title="Desvincula todos os dispositivos e emuladores conectados (adb disconnect + parar emulador)"
+            >
+              @if (isDisconnectingAllDevices()) {
+              <span class="material-symbols-outlined spinning">sync</span>
+              <span>Desvinculando...</span>
+              } @else {
+              <span class="material-symbols-outlined">link_off</span>
+              <span>Desvincular Todos</span>
               }
             </button>
           </div>
@@ -723,7 +331,7 @@
                     </div>
                     <div class="device-hero-meta">
                       @if (activeDevice()?.is_emulator) {
-                        <span>Virtual Device</span>
+                        <span>Dispositivo Virtual</span>
                         <span class="meta-dot">·</span>
                       }
                       <span>{{ activeDevice()?.serial }}</span>
@@ -738,21 +346,21 @@
                       @if (isRemoteAdbServer()) {
                         <span class="meta-dot">·</span>
                         <span class="remote-endpoint-label">
-                          Remote via {{ adbServerStatus()?.endpoint?.host }}:{{ adbServerStatus()?.endpoint?.port }}
+                          Remoto via {{ adbServerStatus()?.endpoint?.host }}:{{ adbServerStatus()?.endpoint?.port }}
                         </span>
                       }
                     </div>
                   </div>
                   <div class="device-hero-status">
                     <span class="status-dot dot-pass"></span>
-                    <span class="status-text">Connected</span>
+                    <span class="status-text">Conectado</span>
                   </div>
                 </div>
 
                 <!-- Multi-Device Switcher if multiple devices detected -->
                 @if (connectedDevices().length > 1) {
                   <div class="multi-device-switcher">
-                    <span class="switcher-label">Select Active Device:</span>
+                    <span class="switcher-label">Selecionar Dispositivo Ativo:</span>
                     <div class="switcher-chips">
                       @for (dev of connectedDevices(); track dev.serial) {
                         <button
@@ -766,7 +374,7 @@
                           </span>
                           <span>{{ dev.model || dev.serial }}</span>
                           @if (dev.serial === activeDevice()?.serial) {
-                            <span class="active-check">✓ Active</span>
+                            <span class="active-check">✓ Ativo</span>
                           }
                         </button>
                       }
@@ -788,21 +396,21 @@
                       <div class="tracker-titles">
                         <div class="tracker-main-heading">
                           <h4 class="tracker-title">
-                            Launching Android Emulator: <span class="avd-highlight">{{ emulatorLaunchState()?.avd_name || activeDevice()?.serial || 'Virtual Device' }}</span>
+                            Iniciando Emulador Android: <span class="avd-highlight">{{ emulatorLaunchState()?.avd_name || activeDevice()?.serial || 'Dispositivo Virtual' }}</span>
                           </h4>
-                          <span class="stage-tag-badge">{{ emulatorLaunchState()?.status === 'booting' ? 'OS Booting' : 'Starting' }}</span>
+                          <span class="stage-tag-badge">{{ emulatorLaunchState()?.status === 'booting' ? 'Sistema Iniciando' : 'Iniciando' }}</span>
                         </div>
-                        <p class="tracker-subtitle">{{ emulatorLaunchState()?.stage_message || 'Initializing Android Virtual Device...' }}</p>
+                        <p class="tracker-subtitle">{{ emulatorLaunchState()?.stage_message || 'Inicializando Dispositivo Virtual Android...' }}</p>
                       </div>
                     </div>
                     <div class="tracker-actions">
                       <button type="button" class="btn-toggle-logs" [class.active]="showLaunchLogs()" (click)="toggleLaunchLogs()">
                         <span class="material-symbols-outlined">terminal</span>
-                        <span>{{ showLaunchLogs() ? 'Hide Logs' : 'View Boot Logs' }}</span>
+                        <span>{{ showLaunchLogs() ? 'Ocultar Logs' : 'Ver Logs de Inicialização' }}</span>
                       </button>
-                      <button type="button" class="btn-stop-emu" (click)="stopEmulator()" title="Terminate emulator process">
+                      <button type="button" class="btn-stop-emu" (click)="stopEmulator()" title="Encerrar processo do emulador">
                         <span class="material-symbols-outlined">cancel</span>
-                        <span>Stop</span>
+                        <span>Parar</span>
                       </button>
                     </div>
                   </div>
@@ -817,7 +425,7 @@
                           <span class="spinner-tiny"></span>
                         }
                       </div>
-                      <span class="step-label">1. Process Start</span>
+                      <span class="step-label">1. Início do Processo</span>
                     </div>
 
                     <div class="step-line" [class.done]="emulatorLaunchState()?.progress_percent! >= 35"></div>
@@ -832,7 +440,7 @@
                           <span>2</span>
                         }
                       </div>
-                      <span class="step-label">2. ADB Handshake</span>
+                      <span class="step-label">2. Handshake ADB</span>
                     </div>
 
                     <div class="step-line" [class.done]="emulatorLaunchState()?.progress_percent! >= 65"></div>
@@ -847,7 +455,7 @@
                           <span>3</span>
                         }
                       </div>
-                      <span class="step-label">3. Android OS Boot</span>
+                      <span class="step-label">3. Inicialização do Android</span>
                     </div>
 
                     <div class="step-line" [class.done]="emulatorLaunchState()?.status === 'ready'"></div>
@@ -856,7 +464,7 @@
                       <div class="step-circle">
                         <span class="material-symbols-outlined check-icon">check_circle</span>
                       </div>
-                      <span class="step-label">4. Ready</span>
+                      <span class="step-label">4. Pronto</span>
                     </div>
                   </div>
 
@@ -866,10 +474,10 @@
                       <div class="progress-bar-fill" [style.width.%]="emulatorLaunchState()?.progress_percent || 25"></div>
                     </div>
                     <div class="progress-bar-meta">
-                      <span class="progress-percent">{{ emulatorLaunchState()?.progress_percent || 25 }}% Complete</span>
+                      <span class="progress-percent">{{ emulatorLaunchState()?.progress_percent || 25 }}% Concluído</span>
                       <span class="progress-timer">
                         <span class="material-symbols-outlined timer-icon">timer</span>
-                        Elapsed: {{ emulatorLaunchState()?.elapsed_seconds || 0 }}s
+                        Decorrido: {{ emulatorLaunchState()?.elapsed_seconds || 0 }}s
                       </span>
                     </div>
                   </div>
@@ -877,7 +485,7 @@
                   <!-- Helpful Status Notice -->
                   <div class="boot-tip-banner">
                     <span class="material-symbols-outlined tip-icon">info</span>
-                    <span>Android virtualization cold boot usually takes 20-45 seconds. Live progress is actively tracked above—please do not click launch repeatedly.</span>
+                    <span>A inicialização a frio da virtualização Android geralmente leva de 20 a 45 segundos. O progresso ao vivo é acompanhado acima — não clique em iniciar repetidamente.</span>
                   </div>
 
                   <!-- Expandable Console Log Stream -->
@@ -886,14 +494,14 @@
                       <div class="logs-header">
                         <div class="logs-header-left">
                           <span class="material-symbols-outlined">terminal</span>
-                          <span>Emulator Console Stream (stdout / stderr)</span>
+                          <span>Fluxo do Console do Emulador (stdout / stderr)</span>
                         </div>
                         <button type="button" class="btn-copy-logs" (click)="copyToClipboard(emulatorLaunchState()?.logs?.join('\n') || '', 'boot_logs')">
                           <span class="material-symbols-outlined">{{ copiedId() === 'boot_logs' ? 'check' : 'content_copy' }}</span>
-                          <span>{{ copiedId() === 'boot_logs' ? 'Copied' : 'Copy Logs' }}</span>
+                          <span>{{ copiedId() === 'boot_logs' ? 'Copiado' : 'Copiar Logs' }}</span>
                         </button>
                       </div>
-                      <pre class="logs-body">@if (emulatorLaunchState()?.logs?.length) {@for (log of emulatorLaunchState()?.logs; track log) {<div class="log-line">{{ log }}</div>}} @else {<div class="log-empty">Waiting for process output...</div>}</pre>
+                      <pre class="logs-body">@if (emulatorLaunchState()?.logs?.length) {@for (log of emulatorLaunchState()?.logs; track log) {<div class="log-line">{{ log }}</div>}} @else {<div class="log-empty">Aguardando saída do processo...</div>}</pre>
                     </div>
                   }
                 </div>
@@ -910,11 +518,11 @@
                         <span class="material-symbols-outlined failed-icon">error</span>
                       </div>
                       <div class="failed-titles">
-                        <h4 class="failed-title">Emulator Launch Failed</h4>
-                        <p class="failed-desc">{{ emulatorLaunchState()?.error || 'The Android emulator process failed to start or crashed during initialization.' }}</p>
+                        <h4 class="failed-title">Falha ao Iniciar Emulador</h4>
+                        <p class="failed-desc">{{ emulatorLaunchState()?.error || 'O processo do emulador Android falhou ao iniciar ou travou durante a inicialização.' }}</p>
                       </div>
                     </div>
-                    <button type="button" class="btn-dismiss-failed" (click)="dismissEmulatorStatus()" title="Dismiss error">
+                    <button type="button" class="btn-dismiss-failed" (click)="dismissEmulatorStatus()" title="Descartar erro">
                       <span class="material-symbols-outlined">close</span>
                     </button>
                   </div>
@@ -922,10 +530,10 @@
                   @if (emulatorLaunchState()?.logs?.length) {
                     <div class="failed-logs-box">
                       <div class="logs-header">
-                        <span>Process Output / Failure Logs:</span>
+                        <span>Saída do Processo / Logs de Falha:</span>
                         <button type="button" class="btn-copy-logs" (click)="copyToClipboard(emulatorLaunchState()?.logs?.join('\n') || '', 'fail_logs')">
                           <span class="material-symbols-outlined">{{ copiedId() === 'fail_logs' ? 'check' : 'content_copy' }}</span>
-                          <span>{{ copiedId() === 'fail_logs' ? 'Copied' : 'Copy Logs' }}</span>
+                          <span>{{ copiedId() === 'fail_logs' ? 'Copiado' : 'Copiar Logs' }}</span>
                         </button>
                       </div>
                       <pre class="failed-logs-pre">@for (log of emulatorLaunchState()?.logs; track log) {<div class="log-line">{{ log }}</div>}</pre>
@@ -936,15 +544,15 @@
                     @if (emulatorLaunchState()?.avd_name) {
                       <button type="button" class="btn-retry-launch" [disabled]="isRemoteAdbServer()" (click)="launchAvdEmulator(emulatorLaunchState()!.avd_name!)">
                         <span class="material-symbols-outlined">refresh</span>
-                        <span>Retry Launch ({{ emulatorLaunchState()?.avd_name }})</span>
+                        <span>Tentar Novamente ({{ emulatorLaunchState()?.avd_name }})</span>
                       </button>
                     }
                     <button type="button" class="btn-restart-adb-sub" (click)="restartAdbServer()">
                       <span class="material-symbols-outlined">sync</span>
-                      <span>Restart ADB Server</span>
+                      <span>Reiniciar Servidor ADB</span>
                     </button>
                     <button type="button" class="btn-dismiss-flat" (click)="dismissEmulatorStatus()">
-                      <span>Dismiss</span>
+                      <span>Descartar</span>
                     </button>
                   </div>
                 </div>
@@ -968,13 +576,13 @@
                       </div>
                       <div class="method-info">
                         <div class="method-title-row">
-                          <span class="method-title">Android Emulator</span>
+                          <span class="method-title">Emulador Android</span>
                         </div>
                         <span class="method-desc">
                           @if (installedAvds().length > 0) {
-                            {{ installedAvds().length }} local virtual device{{ installedAvds().length > 1 ? 's' : '' }} available
+                            {{ installedAvds().length }} dispositivo{{ installedAvds().length > 1 ? 's' : '' }} virtual{{ installedAvds().length > 1 ? 'is' : '' }} disponível{{ installedAvds().length > 1 ? 'eis' : '' }}
                           } @else {
-                            Launch a local Android Virtual Device
+                            Inicie um Dispositivo Virtual Android local
                           }
                         </span>
                       </div>
@@ -996,9 +604,9 @@
                       </div>
                       <div class="method-info">
                         <div class="method-title-row">
-                          <span class="method-title">USB Cable</span>
+                          <span class="method-title">Cabo USB</span>
                         </div>
-                        <span class="method-desc">Connect physical phone via USB</span>
+                        <span class="method-desc">Conecte o celular físico via USB</span>
                       </div>
                       </div>
                       <div class="method-card-right">
@@ -1018,9 +626,9 @@
                       </div>
                       <div class="method-info">
                         <div class="method-title-row">
-                          <span class="method-title">Wireless ADB</span>
+                          <span class="method-title">ADB Sem Fio</span>
                         </div>
-                        <span class="method-desc">Connect over local Wi-Fi</span>
+                        <span class="method-desc">Conecte via Wi-Fi local</span>
                       </div>
                       </div>
                       <div class="method-card-right">
@@ -1040,9 +648,9 @@
                       </div>
                       <div class="method-info">
                         <div class="method-title-row">
-                          <span class="method-title">Remote Computer</span>
+                          <span class="method-title">Computador Remoto</span>
                         </div>
-                        <span class="method-desc">Phone connected to another computer</span>
+                        <span class="method-desc">Celular conectado a outro computador</span>
                       </div>
                     </div>
                     <div class="method-card-right">
@@ -1056,9 +664,9 @@
                     <div class="active-remote-copy">
                       <span class="material-symbols-outlined">hub</span>
                       <span>
-                        Artemis is currently using
+                        O Artemis está usando atualmente
                         <strong>{{ adbServerStatus()?.endpoint?.host }}:{{ adbServerStatus()?.endpoint?.port }}</strong>.
-                        Switch to local ADB before using a local emulator, USB cable, or Wireless ADB.
+                        Mude para o ADB local antes de usar um emulador local, cabo USB ou ADB sem fio.
                       </span>
                     </div>
                     <button
@@ -1068,7 +676,7 @@
                       (click)="switchToLocalAdbServer()"
                     >
                       <span class="material-symbols-outlined" [class.spinning]="isSwitchingToLocalAdb()">sync</span>
-                      <span>{{ isSwitchingToLocalAdb() ? 'Switching...' : 'Use Local ADB' }}</span>
+                      <span>{{ isSwitchingToLocalAdb() ? 'Trocando...' : 'Usar ADB Local' }}</span>
                     </button>
                   </div>
                 }
@@ -1082,8 +690,8 @@
                         <div class="section-header-bar">
                           <div class="section-title-group">
                             <span class="material-symbols-outlined header-icon">devices</span>
-                            <span class="section-title">Installed Virtual Devices (AVD)</span>
-                            <span class="count-badge">{{ installedAvds().length }} Available</span>
+                            <span class="section-title">Dispositivos Virtuais Instalados (AVD)</span>
+                            <span class="count-badge">{{ installedAvds().length }} Disponível(is)</span>
                           </div>
                         </div>
 
@@ -1097,7 +705,7 @@
                                 <div class="avd-meta">
                                   <div class="avd-heading">
                                     <span class="avd-name">{{ avd }}</span>
-                                    <span class="avd-type-pill">Virtual Device</span>
+                                    <span class="avd-type-pill">Dispositivo Virtual</span>
                                   </div>
                                 </div>
                               </div>
@@ -1109,14 +717,14 @@
                                   [class.launching]="launchingAvd() === avd || (isEmulatorLaunching() && emulatorLaunchState()?.avd_name === avd)"
                                   [disabled]="isEmulatorLaunching() || isRemoteAdbServer()"
                                   (click)="launchAvdEmulator(avd)"
-                                  [title]="isEmulatorLaunching() ? 'An emulator is currently launching...' : 'Launch ' + avd"
+                                  [title]="isEmulatorLaunching() ? 'Um emulador já está sendo iniciado...' : 'Iniciar ' + avd"
                                 >
                                   @if (launchingAvd() === avd || (isEmulatorLaunching() && emulatorLaunchState()?.avd_name === avd)) {
                                     <span class="spinner-icon"></span>
-                                    <span>{{ emulatorLaunchState()?.status === 'booting' ? 'Booting OS' : 'Starting' }} ({{ emulatorLaunchState()?.elapsed_seconds || 0 }}s)</span>
+                                    <span>{{ emulatorLaunchState()?.status === 'booting' ? 'Iniciando Sistema' : 'Iniciando' }} ({{ emulatorLaunchState()?.elapsed_seconds || 0 }}s)</span>
                                   } @else {
                                     <span class="material-symbols-outlined action-icon">play_arrow</span>
-                                    <span>Launch</span>
+                                    <span>Iniciar</span>
                                   }
                                 </button>
                               </div>
@@ -1133,7 +741,7 @@
                             </div>
                             <div class="banner-titles">
                               <div class="banner-title-row">
-                                <h4 class="empty-title">No Android Virtual Devices (AVD) Detected</h4>
+                                <h4 class="empty-title">Nenhum Dispositivo Virtual Android (AVD) Detectado</h4>
                                 <div class="os-selector-pills">
                                   <button type="button" class="os-pill" [class.active]="effectiveOs() === 'linux'"
                                     (click)="setSelectedOs('linux')">Linux</button>
@@ -1143,7 +751,7 @@
                                     (click)="setSelectedOs('windows')">Windows</button>
                                 </div>
                               </div>
-                              <p class="empty-desc">Follow the step-by-step instructions below to install and start an emulator:</p>
+                              <p class="empty-desc">Siga as instruções passo a passo abaixo para instalar e iniciar um emulador:</p>
                             </div>
                           </div>
 
@@ -1164,7 +772,7 @@
                               (click)="setEmulatorSetupMode('cli')"
                             >
                               <span class="material-symbols-outlined pill-icon">terminal</span>
-                              <span>Command Line (CLI)</span>
+                              <span>Linha de Comando (CLI)</span>
                             </button>
                           </div>
                         </div>
@@ -1177,9 +785,9 @@
                                 <span class="step-number-badge">1</span>
                                 <span class="material-symbols-outlined step-card-icon">download</span>
                               </div>
-                              <div class="step-card-title">Install Android Studio</div>
+                              <div class="step-card-title">Instalar o Android Studio</div>
                               <div class="step-card-desc">
-                                Download for {{ effectiveOs() === 'darwin' ? 'macOS' : (effectiveOs() === 'windows' ? 'Windows' : 'Linux') }} from <a href="https://developer.android.com/studio" target="_blank" rel="noopener" class="guide-link">developer.android.com/studio</a> and install.
+                                Baixe para {{ effectiveOs() === 'darwin' ? 'macOS' : (effectiveOs() === 'windows' ? 'Windows' : 'Linux') }} em <a href="https://developer.android.com/studio" target="_blank" rel="noopener" class="guide-link">developer.android.com/studio</a> e instale.
                               </div>
                             </div>
 
@@ -1188,9 +796,9 @@
                                 <span class="step-number-badge">2</span>
                                 <span class="material-symbols-outlined step-card-icon">developer_mode</span>
                               </div>
-                              <div class="step-card-title">Open Device Manager</div>
+                              <div class="step-card-title">Abrir o Gerenciador de Dispositivos</div>
                               <div class="step-card-desc">
-                                On Studio welcome screen, open <strong>More Actions &gt; Virtual Device Manager</strong> (or <strong>Tools &gt; Device Manager</strong>).
+                                Na tela inicial do Studio, abra <strong>More Actions &gt; Virtual Device Manager</strong> (ou <strong>Tools &gt; Device Manager</strong>).
                               </div>
                             </div>
 
@@ -1199,9 +807,9 @@
                                 <span class="step-number-badge">3</span>
                                 <span class="material-symbols-outlined step-card-icon">add_circle</span>
                               </div>
-                              <div class="step-card-title">Create Virtual Device</div>
+                              <div class="step-card-title">Criar Dispositivo Virtual</div>
                               <div class="step-card-desc">
-                                Click <strong>Create Device</strong>, choose <strong>Pixel 8</strong>, select <strong>Android 14 (API 34)</strong>, and click <strong>Finish</strong>.
+                                Clique em <strong>Create Device</strong>, escolha <strong>Pixel 8</strong>, selecione <strong>Android 14 (API 34)</strong>, e clique em <strong>Finish</strong>.
                               </div>
                             </div>
 
@@ -1210,9 +818,9 @@
                                 <span class="step-number-badge">4</span>
                                 <span class="material-symbols-outlined step-card-icon">play_arrow</span>
                               </div>
-                              <div class="step-card-title">Launch Emulator</div>
+                              <div class="step-card-title">Iniciar Emulador</div>
                               <div class="step-card-desc">
-                                Click ▶ <strong>Play</strong> in Device Manager. Artemis will detect and connect to it automatically!
+                                Clique em ▶ <strong>Play</strong> no Device Manager. O Artemis vai detectar e conectar automaticamente!
                               </div>
                             </div>
                           </div>
@@ -1232,7 +840,7 @@
                                   <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'emu_kvm'"
                                     (click)="copyToClipboard(emuHypervisorCmd(), 'emu_kvm')">
                                     <span class="material-symbols-outlined">{{ copiedId() === 'emu_kvm' ? 'check' : 'content_copy' }}</span>
-                                    <span>{{ copiedId() === 'emu_kvm' ? 'Copied!' : 'Copy' }}</span>
+                                    <span>{{ copiedId() === 'emu_kvm' ? 'Copiado!' : 'Copiar' }}</span>
                                   </button>
                                 </div>
                               </div>
@@ -1241,15 +849,15 @@
                             <div class="cli-step-item">
                               <div class="step-badge-num">2</div>
                               <div class="step-content">
-                                <div class="step-title">Download Emulator & System Image (API 34)</div>
-                                <p class="step-text">Install Android 14 Google APIs system image using SDK Manager:</p>
+                                <div class="step-title">Baixar Emulador & Imagem do Sistema (API 34)</div>
+                                <p class="step-text">Instale a imagem de sistema Android 14 Google APIs usando o SDK Manager:</p>
                                 <div class="code-box small-box">
                                   <span class="terminal-prefix">{{ effectiveOs() === 'windows' ? 'PS>' : '$' }}</span>
                                   <code class="code-text">{{ emuSdkInstallCmd() }}</code>
                                   <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'emu_sdk'"
                                     (click)="copyToClipboard(emuSdkInstallCmd(), 'emu_sdk')">
                                     <span class="material-symbols-outlined">{{ copiedId() === 'emu_sdk' ? 'check' : 'content_copy' }}</span>
-                                    <span>{{ copiedId() === 'emu_sdk' ? 'Copied!' : 'Copy' }}</span>
+                                    <span>{{ copiedId() === 'emu_sdk' ? 'Copiado!' : 'Copiar' }}</span>
                                   </button>
                                 </div>
                               </div>
@@ -1258,15 +866,15 @@
                             <div class="cli-step-item">
                               <div class="step-badge-num">3</div>
                               <div class="step-content">
-                                <div class="step-title">Create Virtual Device (Pixel 8 AVD)</div>
-                                <p class="step-text">Initialize a new Android Virtual Device named <code>Pixel_8_API_34</code>:</p>
+                                <div class="step-title">Criar Dispositivo Virtual (AVD Pixel 8)</div>
+                                <p class="step-text">Inicialize um novo Dispositivo Virtual Android chamado <code>Pixel_8_API_34</code>:</p>
                                 <div class="code-box small-box">
                                   <span class="terminal-prefix">{{ effectiveOs() === 'windows' ? 'PS>' : '$' }}</span>
                                   <code class="code-text">{{ emuCreateAvdCmd() }}</code>
                                   <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'emu_create'"
                                     (click)="copyToClipboard(emuCreateAvdCmd(), 'emu_create')">
                                     <span class="material-symbols-outlined">{{ copiedId() === 'emu_create' ? 'check' : 'content_copy' }}</span>
-                                    <span>{{ copiedId() === 'emu_create' ? 'Copied!' : 'Copy' }}</span>
+                                    <span>{{ copiedId() === 'emu_create' ? 'Copiado!' : 'Copiar' }}</span>
                                   </button>
                                 </div>
                               </div>
@@ -1275,15 +883,15 @@
                             <div class="cli-step-item">
                               <div class="step-badge-num">4</div>
                               <div class="step-content">
-                                <div class="step-title">Start the Emulator</div>
-                                <p class="step-text">Launch the virtual device (or add <code>-no-window</code> for headless execution):</p>
+                                <div class="step-title">Iniciar o Emulador</div>
+                                <p class="step-text">Inicie o dispositivo virtual (ou adicione <code>-no-window</code> para execução sem interface):</p>
                                 <div class="code-box small-box">
                                   <span class="terminal-prefix">{{ effectiveOs() === 'windows' ? 'PS>' : '$' }}</span>
                                   <code class="code-text">emulator -avd Pixel_8_API_34 -no-boot-anim</code>
                                   <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'emu_run'"
                                     (click)="copyToClipboard('emulator -avd Pixel_8_API_34 -no-boot-anim', 'emu_run')">
                                     <span class="material-symbols-outlined">{{ copiedId() === 'emu_run' ? 'check' : 'content_copy' }}</span>
-                                    <span>{{ copiedId() === 'emu_run' ? 'Copied!' : 'Copy' }}</span>
+                                    <span>{{ copiedId() === 'emu_run' ? 'Copiado!' : 'Copiar' }}</span>
                                   </button>
                                 </div>
                               </div>
@@ -1301,7 +909,7 @@
                   <div class="method-details-panel">
                     <div class="usb-guide-intro">
                       <span class="material-symbols-outlined intro-icon">cable</span>
-                      <span>Connect your Android phone via USB cable and enable USB Debugging:</span>
+                      <span>Conecte seu celular Android via cabo USB e ative a Depuração USB:</span>
                     </div>
 
                     <div class="steps-flow-grid">
@@ -1310,8 +918,8 @@
                           <span class="step-number-badge">1</span>
                           <span class="material-symbols-outlined step-card-icon">usb</span>
                         </div>
-                        <div class="step-card-title">Connect USB Cable</div>
-                        <div class="step-card-desc">Plug your Android phone into this computer with a data cable.</div>
+                        <div class="step-card-title">Conectar Cabo USB</div>
+                        <div class="step-card-desc">Conecte seu celular Android a este computador com um cabo de dados.</div>
                       </div>
 
                       <div class="flow-step-card">
@@ -1319,9 +927,9 @@
                           <span class="step-number-badge">2</span>
                           <span class="material-symbols-outlined step-card-icon">touch_app</span>
                         </div>
-                        <div class="step-card-title">Enable Developer Options</div>
-                        <div class="step-card-desc">In phone <strong>Settings > About Phone</strong>, tap <strong>Build Number</strong> 7
-                          times.</div>
+                        <div class="step-card-title">Ativar Opções de Desenvolvedor</div>
+                        <div class="step-card-desc">No celular, em <strong>Configurações > Sobre o telefone</strong>, toque em <strong>Número da versão</strong> 7
+                          vezes.</div>
                       </div>
 
                       <div class="flow-step-card">
@@ -1329,8 +937,8 @@
                           <span class="step-number-badge">3</span>
                           <span class="material-symbols-outlined step-card-icon">toggle_on</span>
                         </div>
-                        <div class="step-card-title">Enable USB Debugging</div>
-                        <div class="step-card-desc">In <strong>Settings > Developer Options</strong>, turn <strong>USB Debugging</strong> ON.
+                        <div class="step-card-title">Ativar Depuração USB</div>
+                        <div class="step-card-desc">Em <strong>Configurações > Opções de Desenvolvedor</strong>, ative a <strong>Depuração USB</strong>.
                         </div>
                       </div>
 
@@ -1339,8 +947,8 @@
                           <span class="step-number-badge">4</span>
                           <span class="material-symbols-outlined step-card-icon">verified_user</span>
                         </div>
-                        <div class="step-card-title">Authorize Computer</div>
-                        <div class="step-card-desc">Check <strong>"Always allow"</strong> and tap <strong>Allow</strong> on the phone prompt.
+                        <div class="step-card-title">Autorizar Computador</div>
+                        <div class="step-card-desc">Marque <strong>"Sempre permitir"</strong> e toque em <strong>Permitir</strong> na solicitação do celular.
                         </div>
                       </div>
                     </div>
@@ -1352,23 +960,23 @@
                   <div class="method-details-panel">
                     <div class="wifi-guide-intro">
                       <span class="material-symbols-outlined intro-icon">wifi</span>
-                      <span>Connect your phone and computer on the same Wi-Fi network:</span>
+                      <span>Conecte o celular e o computador na mesma rede Wi-Fi:</span>
                     </div>
-                  
+
                     <!-- Interactive Wi-Fi Connection Generator Box -->
                     <div class="wifi-interactive-box">
                       <div class="wifi-form-row">
                         <div class="wifi-input-col ip-col">
-                          <label class="wifi-label">Device IP Address</label>
+                          <label class="wifi-label">Endereço IP do Dispositivo</label>
                           <div class="wifi-input-wrap">
                             <span class="material-symbols-outlined wrap-icon">router</span>
                             <input type="text" class="wifi-input" [ngModel]="wifiHost()" (ngModelChange)="wifiHost.set($event)"
-                              placeholder="e.g. 192.168.1.108" spellcheck="false" />
+                              placeholder="ex: 192.168.1.108" spellcheck="false" />
                           </div>
                         </div>
-                  
+
                         <div class="wifi-input-col port-col">
-                          <label class="wifi-label">Port</label>
+                          <label class="wifi-label">Porta</label>
                           <div class="wifi-input-wrap">
                             <span class="material-symbols-outlined wrap-icon">tag</span>
                             <input type="text" class="wifi-input" [ngModel]="wifiPort()" (ngModelChange)="wifiPort.set($event)"
@@ -1381,15 +989,15 @@
                             (click)="connectWifiDevice()">
                             @if (isConnectingWifi()) {
                             <span class="material-symbols-outlined spinning">sync</span>
-                            <span>Connecting...</span>
+                            <span>Conectando...</span>
                             } @else {
                             <span class="material-symbols-outlined">bolt</span>
-                            <span>Connect</span>
+                            <span>Conectar</span>
                             }
                           </button>
                         </div>
                         </div>
-                        
+
                         @if (wifiConnectMessage()) {
                         <div class="wifi-status-alert success">
                           <span class="material-symbols-outlined">check_circle</span>
@@ -1406,7 +1014,7 @@
                   <div class="info-callout-box">
                     <span class="material-symbols-outlined callout-icon">help_outline</span>
                     <div class="callout-text">
-                      Find IP & port in phone <strong>Settings > Developer Options > Wireless Debugging</strong>.
+                      Encontre IP e porta no celular em <strong>Configurações > Opções de Desenvolvedor > Depuração Sem Fio</strong>.
                       </div>
                     </div>
                   </div>
@@ -1417,13 +1025,13 @@
                   <div class="method-details-panel remote-adb-panel">
                     <div class="remote-guide-intro">
                       <span class="material-symbols-outlined intro-icon">hub</span>
-                      <span>Enter the host and port of an ADB server endpoint that this computer can access, so Artemis can discover and control a phone physically connected to another computer.</span>
+                      <span>Insira o host e a porta de um endpoint de servidor ADB que este computador pode acessar, para que o Artemis descubra e controle um celular conectado fisicamente a outro computador.</span>
                     </div>
 
                     <div class="remote-adb-interactive-box">
                       <div class="remote-adb-form-row">
                         <div class="remote-adb-input-col host-col">
-                          <label class="remote-adb-label" for="remote-adb-host">ADB Server Host</label>
+                          <label class="remote-adb-label" for="remote-adb-host">Host do Servidor ADB</label>
                           <div class="remote-adb-input-wrap">
                             <span class="material-symbols-outlined wrap-icon">dns</span>
                             <input
@@ -1440,7 +1048,7 @@
                         </div>
 
                         <div class="remote-adb-input-col port-col">
-                          <label class="remote-adb-label" for="remote-adb-port">ADB Server Port</label>
+                          <label class="remote-adb-label" for="remote-adb-port">Porta do Servidor ADB</label>
                           <div class="remote-adb-input-wrap">
                             <span class="material-symbols-outlined wrap-icon">tag</span>
                             <input
@@ -1466,10 +1074,10 @@
                           >
                             @if (isConnectingRemoteAdb()) {
                               <span class="material-symbols-outlined spinning">sync</span>
-                              <span>Checking...</span>
+                              <span>Verificando...</span>
                             } @else {
                               <span class="material-symbols-outlined">bolt</span>
-                              <span>Test Connection</span>
+                              <span>Testar Conexão</span>
                             }
                           </button>
                         </div>
@@ -1481,7 +1089,7 @@
                           [ngModel]="rememberRemoteAdb()"
                           (ngModelChange)="rememberRemoteAdb.set($event)"
                         />
-                        <span>Remember this endpoint for future Artemis launches</span>
+                        <span>Lembrar este endpoint para próximas execuções do Artemis</span>
                       </label>
 
                       @if (remoteAdbMessage()) {
@@ -1507,7 +1115,7 @@
                                 <span>{{ device.serial }}</span>
                               </div>
                               <span class="remote-device-state" [class.ready]="device.state === 'device'">
-                                {{ device.state === 'device' ? 'Ready' : device.state }}
+                                {{ device.state === 'device' ? 'Pronto' : device.state }}
                               </span>
                             </div>
                           }
@@ -1523,17 +1131,17 @@
                         >
                           @if (isActivatingRemoteAdb()) {
                             <span class="material-symbols-outlined spinning">sync</span>
-                            <span>Connecting...</span>
+                            <span>Conectando...</span>
                           } @else {
                             <span class="material-symbols-outlined">check</span>
-                            <span>{{ remoteAdbHasReadyDevice() ? 'Use Connection' : 'Use Anyway' }}</span>
+                            <span>{{ remoteAdbHasReadyDevice() ? 'Usar Conexão' : 'Usar Mesmo Assim' }}</span>
                           }
                         </button>
                       }
                     </div>
 
                     <p class="remote-adb-explanation">
-                      Artemis sends all ADB commands to this server instead of the default local server. Any phone visible to that server becomes available to Artemis.
+                      O Artemis envia todos os comandos ADB para este servidor em vez do servidor local padrão. Qualquer celular visível para esse servidor fica disponível para o Artemis.
                     </p>
                   </div>
                 }
@@ -1548,7 +1156,7 @@
                   <span class="material-symbols-outlined alert-icon">lock</span>
                   <div class="locked-details">
                     <div class="locked-title">
-                      {{ adbProbe()?.summary === 'Device Locked' ? 'Device Is Locked' : 'Unable to Verify Lock State' }}
+                      {{ adbProbe()?.summary === 'Device Locked' ? 'Dispositivo Bloqueado' : 'Não Foi Possível Verificar o Estado de Bloqueio' }}
                     </div>
                     <div class="locked-desc">
                       {{ adbProbe()?.description }}
@@ -1556,14 +1164,14 @@
                   </div>
                   <button type="button" class="btn-check-unlock" [disabled]="isRefreshingDiagnostics()" (click)="refreshReadiness()">
                     <span class="material-symbols-outlined" [class.spinning]="isRefreshingDiagnostics()">refresh</span>
-                    <span>{{ isRefreshingDiagnostics() ? 'Checking...' : 'Check Again' }}</span>
+                    <span>{{ isRefreshingDiagnostics() ? 'Verificando...' : 'Verificar Novamente' }}</span>
                   </button>
                 </div>
 
                 <!-- Multi-Device Switcher if multiple devices detected -->
                 @if (connectedDevices().length > 1) {
                   <div class="multi-device-switcher" style="margin-top: 12px;">
-                    <span class="switcher-label">Select Active Device:</span>
+                    <span class="switcher-label">Selecionar Dispositivo Ativo:</span>
                     <div class="switcher-chips">
                       @for (dev of connectedDevices(); track dev.serial) {
                         <button
@@ -1577,7 +1185,7 @@
                           </span>
                           <span>{{ dev.model || dev.serial }}</span>
                           @if (dev.serial === activeDevice()?.serial) {
-                            <span class="active-check">✓ Active</span>
+                            <span class="active-check">✓ Ativo</span>
                           }
                         </button>
                       }
@@ -1593,14 +1201,14 @@
                 <div class="unauthorized-card">
                   <span class="material-symbols-outlined alert-icon">screen_lock_portrait</span>
                   <div class="unauth-details">
-                    <div class="unauth-title">USB Debugging Authorization Pending</div>
+                    <div class="unauth-title">Autorização de Depuração USB Pendente</div>
                     <div class="unauth-desc">
-                      Your Android device was detected, but it requires authorization. Please unlock your phone screen and tap <strong>"Allow USB Debugging"</strong>.
+                      Seu dispositivo Android foi detectado, mas requer autorização. Desbloqueie a tela do celular e toque em <strong>"Permitir Depuração USB"</strong>.
                     </div>
                   </div>
                   <button type="button" class="btn-retry-auth" (click)="restartAdbServer()">
                     <span class="material-symbols-outlined">refresh</span>
-                    <span>{{ isRemoteAdbServer() ? 'Refresh Devices' : 'Restart ADB & Check' }}</span>
+                    <span>{{ isRemoteAdbServer() ? 'Atualizar Dispositivos' : 'Reiniciar ADB & Verificar' }}</span>
                   </button>
                 </div>
               </div>
@@ -1612,7 +1220,7 @@
                 <div class="error-msg-box">
                   <span class="material-symbols-outlined err-icon">error</span>
                   <div>
-                    <strong>Android Platform Tools (adb) not found.</strong> Please install ADB on your operating system:
+                    <strong>Android Platform Tools (adb) não encontrado.</strong> Instale o ADB no seu sistema operacional:
                   </div>
                 </div>
 
@@ -1621,7 +1229,7 @@
                     <div class="install-os">
                       <span>Linux (Ubuntu / Debian)</span>
                       @if (effectiveOs() === 'linux') {
-                      <span class="detected-badge">Detected</span>
+                      <span class="detected-badge">Detectado</span>
                       }
                     </div>
                     <div class="code-box small-box">
@@ -1630,7 +1238,7 @@
                       <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'linux_adb'"
                         (click)="copyToClipboard('sudo apt-get install -y adb', 'linux_adb')">
                         <span class="material-symbols-outlined">{{ copiedId() === 'linux_adb' ? 'check' : 'content_copy' }}</span>
-                        <span>{{ copiedId() === 'linux_adb' ? 'Copied!' : 'Copy' }}</span>
+                        <span>{{ copiedId() === 'linux_adb' ? 'Copiado!' : 'Copiar' }}</span>
                       </button>
                     </div>
                   </div>
@@ -1639,7 +1247,7 @@
                     <div class="install-os">
                       <span>macOS (Homebrew)</span>
                       @if (effectiveOs() === 'darwin') {
-                      <span class="detected-badge">Detected</span>
+                      <span class="detected-badge">Detectado</span>
                       }
                     </div>
                     <div class="code-box small-box">
@@ -1648,7 +1256,7 @@
                       <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'mac_adb'"
                         (click)="copyToClipboard('brew install android-platform-tools', 'mac_adb')">
                         <span class="material-symbols-outlined">{{ copiedId() === 'mac_adb' ? 'check' : 'content_copy' }}</span>
-                        <span>{{ copiedId() === 'mac_adb' ? 'Copied!' : 'Copy' }}</span>
+                        <span>{{ copiedId() === 'mac_adb' ? 'Copiado!' : 'Copiar' }}</span>
                       </button>
                     </div>
                   </div>
@@ -1657,7 +1265,7 @@
                     <div class="install-os">
                       <span>Windows (WinGet)</span>
                       @if (effectiveOs() === 'windows') {
-                      <span class="detected-badge">Detected</span>
+                      <span class="detected-badge">Detectado</span>
                       }
                     </div>
                     <div class="code-box small-box">
@@ -1666,7 +1274,7 @@
                       <button type="button" class="btn-copy-code" [class.copied]="copiedId() === 'win_adb'"
                         (click)="copyToClipboard('winget install Google.PlatformTools', 'win_adb')">
                         <span class="material-symbols-outlined">{{ copiedId() === 'win_adb' ? 'check' : 'content_copy' }}</span>
-                        <span>{{ copiedId() === 'win_adb' ? 'Copied!' : 'Copy' }}</span>
+                        <span>{{ copiedId() === 'win_adb' ? 'Copiado!' : 'Copiar' }}</span>
                       </button>
                     </div>
                   </div>
@@ -1685,419 +1293,464 @@
                 <span class="material-symbols-outlined step-check-icon">check</span>
               </div>
               <div class="ready-text-group">
-                <h4 class="ready-title">System Ready for Autonomous Tasks</h4>
-                <p class="ready-desc">All dependencies, AI model credentials, and Android device are verified and ready to run.</p>
+                <h4 class="ready-title">Sistema Pronto para Tarefas Autônomas</h4>
+                <p class="ready-desc">Todas as dependências, credenciais do modelo de IA e o dispositivo Android foram verificados e estão prontos.</p>
               </div>
             </div>
-            <button type="button" class="btn-proceed-launch" (click)="setTab('launcher')">
-              <span>Launch Autonomous Task</span>
+            <button type="button" class="btn-proceed-launch" (click)="goToWorkspace()">
+              <span>Executar Tarefa Autônoma</span>
               <span class="material-symbols-outlined rocket-icon">rocket_launch</span>
             </button>
           </div>
         }
 
-      </section>
-    }
+        <!-- Advanced: AI Model Setup — collapsed by default, revealed via toggle -->
+        <div class="advanced-model-setup-toggle-wrap">
+          <button
+            type="button"
+            class="advanced-toggle-btn"
+            [class.is-open]="showModelSetup()"
+            (click)="toggleModelSetup()"
+            [attr.aria-expanded]="showModelSetup()"
+          >
+            <span class="material-symbols-outlined toggle-btn-icon">tune</span>
+            <span class="toggle-btn-label">Configuração Avançada: Modelo de IA</span>
+            @if (isCredentialsReady()) {
+              <span class="status-dot dot-pass" title="Configurado"></span>
+            }
+            <span class="material-symbols-outlined toggle-caret">{{ showModelSetup() ? 'expand_less' : 'expand_more' }}</span>
+          </button>
 
-    <!-- ========================================================================= -->
-    <!-- VIEW 2: TASK EXECUTION LAUNCHER (UNIFIED SCULPTURED COMPOSER)            -->
-    <!-- ========================================================================= -->
-    @if (activeTab() === 'launcher') {
-      <section class="task-launcher-view">
+          @if (showModelSetup()) {
+          <div class="guide-card advanced-model-setup-card" [class.card-pass]="isCredentialsReady()" [class.card-warn]="!isCredentialsReady()">
+            <div class="guide-card-header">
+              <div class="step-badge" [class.step-pass]="isCredentialsReady()">
+                @if (isCredentialsReady()) {
+                <span class="material-symbols-outlined step-check-icon">check</span>
+                } @else {
+                <span class="material-symbols-outlined">tune</span>
+                }
+              </div>
+              <div class="step-info">
+                <div class="step-title-row">
+                  <h3 class="step-title">Configuração do Modelo de IA</h3>
+                </div>
+                <p class="step-desc">Google Gemini ou provedores de LLM personalizados (OpenAI, Claude, Ollama)</p>
+              </div>
+            </div>
 
-        <!-- Prerequisites Drop Alert if any blocker probe is not passing -->
-        @if (hasReadinessReport() && !isReady()) {
-          <div class="launcher-warning-bar" (click)="setTab('diagnostics')">
-            <span class="material-symbols-outlined warn-icon">{{ adbProbe()?.summary === 'Device Locked' ? 'lock' : 'warning' }}</span>
-            <span>
-              {{ adbProbe()?.summary === 'Device Locked'
-                ? 'Android device is locked. Unlock it and enter the home screen before running a task.'
-                : 'Prerequisites incomplete: runtime, credentials, or Android device is not ready. Click here to open Setup Guide.' }}
-            </span>
-            <span class="material-symbols-outlined arrow">arrow_forward</span>
+            <div class="guide-card-body">
+              <!-- 2 Big Visual Choice Cards -->
+              <div class="model-choice-cards-row">
+                <!-- Card 1: Gemini (Recommended) -->
+                <div class="choice-card" [class.selected]="modelSetupMode() === 'gemini'" (click)="setModelSetupMode('gemini')">
+                  <div class="choice-card-top">
+                    <div class="choice-radio">
+                      <span class="radio-dot" [class.checked]="modelSetupMode() === 'gemini'"></span>
+                    </div>
+                    <div class="choice-icon-wrap">
+                      <svg class="brand-svg gemini-svg" viewBox="0 0 24 24" fill="none">
+                        <defs>
+                          <linearGradient id="geminiChoiceGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#4285F4" />
+                            <stop offset="50%" stop-color="#9B72CB" />
+                            <stop offset="100%" stop-color="#D96570" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M12 2C12 7.523 7.523 12 2 12C7.523 12 12 16.477 12 22C12 16.477 16.477 12 22 12C16.477 12 12 7.523 12 2Z"
+                          fill="url(#geminiChoiceGrad2)" />
+                      </svg>
+                    </div>
+                    <div class="choice-text">
+                      <div class="choice-title-row">
+                        <span class="choice-title">Google Gemini</span>
+                        <span class="tag-badge tag-rec">Recomendado</span>
+                      </div>
+                      <p class="choice-desc">Raciocínio multimodal rápido com chave de API gratuita do Google AI Studio.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: Custom Configuration -->
+                <div class="choice-card" [class.selected]="modelSetupMode() === 'custom'" (click)="setModelSetupMode('custom')">
+                  <div class="choice-card-top">
+                    <div class="choice-radio">
+                      <span class="radio-dot" [class.checked]="modelSetupMode() === 'custom'"></span>
+                    </div>
+                    <div class="choice-icon-wrap icon-gear">
+                      <span class="material-symbols-outlined">tune</span>
+                    </div>
+                    <div class="choice-text">
+                      <div class="choice-title-row">
+                        <span class="choice-title">Configuração Personalizada</span>
+                      </div>
+                      <p class="choice-desc">Defina modelos em <code>config/artemis.jsonc</code> e chaves em <code>.env</code>
+                        (OpenAI, Claude, Ollama).</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic Panel Based on Choice -->
+              @if (modelSetupMode() === 'gemini') {
+              <!-- 1. Gemini API Key Box -->
+              <div class="credentials-input-box">
+                <div class="input-box-header">
+                  <div class="header-label">
+                    <span class="material-symbols-outlined label-icon">vpn_key</span>
+                    <span>Insira a Chave de API do Gemini:</span>
+                  </div>
+                  <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
+                    class="btn-header-link">
+                    <span class="material-symbols-outlined">open_in_new</span>
+                    <span>Obter Chave de API Gratuita (Google AI Studio)</span>
+                  </a>
+                </div>
+
+                <div class="unified-key-row">
+                  <div class="unified-key-wrapper">
+                    <span class="material-symbols-outlined key-prefix-icon">key</span>
+                    <input [type]="showGeminiKey() ? 'text' : 'password'" class="unified-key-input"
+                      [class.is-masked]="!showGeminiKey()" [ngModel]="geminiKeyInput()"
+                      (ngModelChange)="onGeminiKeyChange($event)" placeholder="Insira a chave de API do Gemini (ex: AIzaSy...)"
+                      spellcheck="false" autocomplete="off" />
+
+                    <!-- Visibility Toggle -->
+                    <button type="button" class="btn-icon-action" [title]="showGeminiKey() ? 'Ocultar Chave' : 'Mostrar em Texto'"
+                      (click)="toggleGeminiKeyVisibility()">
+                      <span class="material-symbols-outlined">
+                        {{ showGeminiKey() ? 'visibility_off' : 'visibility' }}
+                      </span>
+                    </button>
+
+                    <!-- Copy Button -->
+                    @if (geminiKeyInput()) {
+                    <button type="button" class="btn-icon-action" title="Copiar Chave de API"
+                      (click)="copyToClipboard(geminiKeyInput(), 'gemini_key_field')">
+                      <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'gemini_key_field'">
+                        {{ copiedId() === 'gemini_key_field' ? 'check' : 'content_copy' }}
+                      </span>
+                    </button>
+                    }
+                  </div>
+
+                  <!-- Save Button -->
+                  <button type="button" class="btn-unified-save" [class.btn-dirty]="isGeminiModified()"
+                    [disabled]="isSavingGeminiKey() || isTestingGeminiKey() || (!isGeminiModified() && !geminiKeyInput().trim())" (click)="saveGeminiKey()">
+                    @if (isSavingGeminiKey()) {
+                    <span class="material-symbols-outlined spin">sync</span>
+                    <span>{{ geminiKeyInput().trim() ? 'Verificando e Salvando...' : 'Limpando...' }}</span>
+                    } @else {
+                    <span class="material-symbols-outlined">{{ geminiKeyInput().trim() ? 'save' : 'delete_outline' }}</span>
+                    <span>{{ !geminiKeyInput().trim() ? 'Limpar Chave' : (isGeminiModified() ? 'Salvar e Aplicar' : 'Salvar Chave') }}</span>
+                    }
+                  </button>
+
+                  <!-- Test Button -->
+                  <button type="button" class="btn-unified-test" title="Testar se a chave de API do Gemini é válida"
+                    [disabled]="isTestingGeminiKey() || isSavingGeminiKey() || !geminiKeyInput().trim()" (click)="testGeminiKey()">
+                    @if (isTestingGeminiKey()) {
+                    <span class="material-symbols-outlined spin">sync</span>
+                    <span>Testando...</span>
+                    } @else {
+                    <span class="material-symbols-outlined">network_check</span>
+                    <span>Testar Chave</span>
+                    }
+                  </button>
+                </div>
+
+                @if (geminiSaveMessage()) {
+                <div class="feedback-msg success">
+                  <span class="material-symbols-outlined">check_circle</span>
+                  <span>{{ geminiSaveMessage() }}</span>
+                </div>
+                }
+                @if (geminiSaveError()) {
+                <div class="feedback-msg error">
+                  <span class="material-symbols-outlined">error</span>
+                  <span>{{ geminiSaveError() }}</span>
+                </div>
+                }
+              </div>
+
+              <!-- 2. OCR Enhancement Option for Gemini Mode -->
+              <div class="ocr-enhancement-card">
+                <div class="ocr-card-toggle-bar" (click)="toggleOcrConfig()">
+                  <div class="toggle-bar-left">
+                    <span class="material-symbols-outlined icon-ocr">document_scanner</span>
+                    <div class="toggle-bar-titles">
+                      <span class="ocr-main-title">Opcional: Google Cloud Vision OCR</span>
+                    </div>
+                  </div>
+
+                  <div class="toggle-bar-right">
+                    @if (isOcrConfigured()) {
+                      <span class="status-dot dot-pass" title="OCR Configurado"></span>
+                    }
+                    <span class="material-symbols-outlined caret-icon">
+                      {{ showOcrConfig() ? 'expand_less' : 'expand_more' }}
+                    </span>
+                  </div>
+                </div>
+
+                @if (showOcrConfig()) {
+                <div class="ocr-content-body">
+                  <p class="ocr-help-desc">
+                    Fornece localização de coordenadas de texto na tela para melhorar a detecção de elementos e a precisão de interação em apps com muito texto.
+                  </p>
+
+                  <!-- Input Box -->
+                  <div class="credentials-input-box ocr-box">
+                    <div class="input-box-header">
+                      <div class="header-label">
+                        <span class="material-symbols-outlined label-icon">key</span>
+                        <span>Chave de API do Cloud Vision:</span>
+                      </div>
+                    </div>
+
+                    <div class="unified-key-row">
+                      <div class="unified-key-wrapper">
+                        <span class="material-symbols-outlined key-prefix-icon">key</span>
+                        <input [type]="showOcrKey() ? 'text' : 'password'" class="unified-key-input" [class.is-masked]="!showOcrKey()"
+                          [ngModel]="ocrKeyInput()" (ngModelChange)="onOcrKeyChange($event)"
+                          placeholder="Insira a chave de API do Vision OCR (ex: AIzaSy...)" spellcheck="false" autocomplete="off" />
+
+                        <!-- Visibility Toggle -->
+                        <button type="button" class="btn-icon-action" [title]="showOcrKey() ? 'Ocultar Chave' : 'Mostrar em Texto'"
+                          (click)="toggleOcrKeyVisibility()">
+                          <span class="material-symbols-outlined">
+                            {{ showOcrKey() ? 'visibility_off' : 'visibility' }}
+                          </span>
+                        </button>
+
+                        <!-- Copy Button -->
+                        @if (ocrKeyInput()) {
+                        <button type="button" class="btn-icon-action" title="Copiar Chave de API"
+                          (click)="copyToClipboard(ocrKeyInput(), 'ocr_key_field')">
+                          <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'ocr_key_field'">
+                            {{ copiedId() === 'ocr_key_field' ? 'check' : 'content_copy' }}
+                          </span>
+                        </button>
+                        }
+                      </div>
+
+                      <!-- Save Button -->
+                      <button type="button" class="btn-unified-save" [class.btn-dirty]="isOcrModified()"
+                        [disabled]="isSavingOcrKey() || isTestingOcrKey() || (!isOcrModified() && !ocrKeyInput().trim())" (click)="saveOcrKey()">
+                        @if (isSavingOcrKey()) {
+                        <span class="material-symbols-outlined spin">sync</span>
+                        <span>{{ ocrKeyInput().trim() ? 'Verificando e Salvando...' : 'Limpando...' }}</span>
+                        } @else {
+                        <span class="material-symbols-outlined">{{ ocrKeyInput().trim() ? 'save' : 'delete_outline' }}</span>
+                        <span>{{ !ocrKeyInput().trim() ? 'Limpar Chave' : (isOcrModified() ? 'Salvar e Aplicar' : 'Salvar Chave') }}</span>
+                        }
+                      </button>
+
+                      <!-- Test Button -->
+                      <button type="button" class="btn-unified-test" title="Testar se a chave do Vision OCR é válida"
+                        [disabled]="isTestingOcrKey() || isSavingOcrKey() || !ocrKeyInput().trim()" (click)="testOcrKey()">
+                        @if (isTestingOcrKey()) {
+                        <span class="material-symbols-outlined spin">sync</span>
+                        <span>Testando...</span>
+                        } @else {
+                        <span class="material-symbols-outlined">network_check</span>
+                        <span>Testar Chave</span>
+                        }
+                      </button>
+                    </div>
+
+                    @if (ocrSaveMessage()) {
+                    <div class="feedback-msg success">
+                      <span class="material-symbols-outlined">check_circle</span>
+                      <span>{{ ocrSaveMessage() }}</span>
+                    </div>
+                    }
+                    @if (ocrSaveError()) {
+                    <div class="feedback-msg error">
+                      <span class="material-symbols-outlined">error</span>
+                      <span>{{ ocrSaveError() }}</span>
+                    </div>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+              } @else {
+              <!-- CUSTOM CONFIGURATION & .ENV INSPECTOR (NO OCR HERE) -->
+              <div class="custom-config-inspector">
+
+                <!-- Section 1: Active Model Config (artemis.jsonc) -->
+                <div class="inspector-card">
+                  <div class="inspector-card-header">
+                    <div class="inspector-header-left">
+                      <span class="material-symbols-outlined header-icon">tune</span>
+                      <div class="inspector-header-titles">
+                        <span class="inspector-title">Configuração Ativa do Modelo</span>
+                        <span class="inspector-subtitle">Definido em
+                          <code>{{ modelConfigEnv()?.config_path || 'config/artemis.jsonc' }}</code></span>
+                      </div>
+                    </div>
+                    <div class="inspector-header-actions">
+                      <button type="button" class="btn-file-action" title="Copiar caminho do arquivo"
+                        (click)="copyToClipboard(modelConfigEnv()?.config_path || 'config/artemis.jsonc', 'config_path_btn')"
+                      >
+                        <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'config_path_btn'">
+                          {{ copiedId() === 'config_path_btn' ? 'check' : 'content_copy' }}
+                        </span>
+                        <span>Copiar Caminho</span>
+                        </button>
+                        <button type="button" class="btn-file-action btn-toggle-code" (click)="toggleFullConfigFile()">
+                          <span class="material-symbols-outlined">
+                            {{ showFullConfigFile() ? 'unfold_less' : 'code' }}
+                          </span>
+                          <span>{{ showFullConfigFile() ? 'Ocultar JSONC' : 'Ver JSONC' }}</span>
+                      </button>
+                    </div>
+                    </div>
+
+                    <!-- Model Summary Row -->
+                    <div class="inspector-summary-row">
+                      <div class="summary-metric">
+                        <span class="metric-label">Modelo Padrão</span>
+                        <div class="metric-val-pill">
+                          <span class="provider-dot"></span>
+                          <span class="provider-name">{{ modelConfigEnv()?.default_model?.provider || 'google' }}</span>
+                          <span class="model-divider">/</span>
+                          <span class="model-name">{{ modelConfigEnv()?.default_model?.model || 'gemini-3.8-flash' }}</span>
+                        </div>
+                      </div>
+
+                      @if (modelConfigEnv()?.default_model?.fallback) {
+                      <div class="summary-metric">
+                        <span class="metric-label">Modelo Reserva</span>
+                        <div class="metric-val-pill secondary">
+                          <span>{{ modelConfigEnv()?.default_model?.fallback?.provider }}/{{
+                            modelConfigEnv()?.default_model?.fallback?.model }}</span>
+                        </div>
+                      </div>
+                      }
+
+                    </div>
+
+                    <!-- Full JSONC Viewer -->
+                    @if (showFullConfigFile()) {
+                    <div class="jsonc-viewer-box">
+                      <pre class="jsonc-code"><code>{{ modelConfigEnv()?.config_content }}</code></pre>
+                    </div>
+                    }
+                    </div>
+
+                <!-- Section 2: Environment API Keys (.env) -->
+                <div class="inspector-card">
+                  <div class="inspector-card-header">
+                    <div class="inspector-header-left">
+                      <span class="material-symbols-outlined header-icon">vpn_key</span>
+                      <div class="inspector-header-titles">
+                        <span class="inspector-title">Variáveis de Ambiente & Chaves de API</span>
+                        <span class="inspector-subtitle">Carregado de <code>{{ modelConfigEnv()?.env_path || '.env' }}</code></span>
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-file-action" title="Copiar caminho do arquivo"
+                      (click)="copyToClipboard(modelConfigEnv()?.env_path || '.env', 'env_path_btn')">
+                    <span class="material-symbols-outlined" [class.text-emerald]="copiedId() === 'env_path_btn'">
+                      {{ copiedId() === 'env_path_btn' ? 'check' : 'content_copy' }}
+                    </span>
+                    <span>Copiar Caminho</span>
+                    </button>
+                  </div>
+
+                  <!-- Env Keys Table -->
+                  <div class="env-keys-table">
+                    @for (envItem of modelConfigEnv()?.env_vars || []; track envItem.name) {
+                    <div class="env-key-row" [class.is-configured]="envItem.is_set">
+                      <div class="env-name-col">
+                        <code class="env-key-name">{{ envItem.name }}</code>
+                      </div>
+                      <div class="env-status-col">
+                        @if (envItem.is_set) {
+                        <span class="badge-env-pass">
+                          <span class="material-symbols-outlined">check_circle</span>
+                          <span>Configurado</span>
+                          @if (envItem.preview) {
+                          <code class="key-preview">({{ envItem.preview }})</code>
+                          }
+                        </span>
+                        } @else {
+                        <span class="badge-env-unset">
+                          <span class="material-symbols-outlined">radio_button_unchecked</span>
+                          <span>Não Definido</span>
+                        </span>
+                        }
+                      </div>
+                    </div>
+                    }
+                  </div>
+                  </div>
+
+                </div>
+              }
+            </div>
           </div>
-        }
+          }
+        </div>
 
-        <!-- Task composer -->
-        <div class="composer-card" [class.is-pro-active]="selectedProfile() === 'pro'">
-          
-          <!-- Smart Intent Recommendation Strip (if detected) -->
-          @if (showIntentSuggestion()) {
-            <div class="intent-suggestion-strip">
-              <div class="suggestion-left">
-                <span class="material-symbols-outlined sparkle-icon">auto_awesome</span>
-                <span class="suggestion-text">
-                  Continuous monitoring or complex task detected. Recommended: <strong>Pro Mode</strong>
+        <!-- Advanced: Default Automation Target (App or Site) — collapsed by default -->
+        <div class="advanced-model-setup-toggle-wrap">
+          <button
+            type="button"
+            class="advanced-toggle-btn"
+            [class.is-open]="showTargetSetup()"
+            (click)="toggleTargetSetup()"
+            [attr.aria-expanded]="showTargetSetup()"
+          >
+            <span class="material-symbols-outlined toggle-btn-icon">tune</span>
+            <span class="toggle-btn-label">Configuração Avançada: Alvo Padrão (App ou Site)</span>
+            <span class="material-symbols-outlined toggle-caret">{{ showTargetSetup() ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+
+          @if (showTargetSetup()) {
+          <div class="guide-card">
+            <div class="guide-card-header">
+              <div class="step-badge">
+                <span class="material-symbols-outlined">
+                  {{ defaultTargetPlatform === 'web' ? 'public' : 'phone_android' }}
                 </span>
               </div>
-              <button type="button" class="btn-switch-pro" (click)="setProfile('pro')">
-                <span>Switch to Pro</span>
-                <span class="material-symbols-outlined btn-arrow">arrow_forward</span>
-              </button>
+              <div class="step-info">
+                <div class="step-title-row">
+                  <h3 class="step-title">Alvo Padrão de Automação</h3>
+                </div>
+                <p class="step-desc">Define se uma nova tarefa começa apontando para um app Android ou um site, e qual app/site por padrão. Pode ser trocado por tarefa na tela de Tarefa.</p>
+              </div>
             </div>
+
+            <div class="guide-card-body">
+              <div class="target-icon-toggle" role="group" aria-label="Alvo padrão de automação">
+                <button type="button" class="target-icon-btn" [class.active]="defaultTargetPlatform === 'android'"
+                  (click)="setDefaultTargetPlatform('android')" title="App Android via ADB">
+                  <span class="material-symbols-outlined">phone_android</span>
+                </button>
+                <div class="target-inline-field" [class.expanded]="defaultTargetPlatform === 'android'">
+                  <input class="field-input" type="text" placeholder="Pacote padrão do app (opcional)" [(ngModel)]="defaultTargetPackage" />
+                </div>
+                <button type="button" class="target-icon-btn" [class.active]="defaultTargetPlatform === 'web'"
+                  (click)="setDefaultTargetPlatform('web')" title="Site via navegador (Playwright)">
+                  <span class="material-symbols-outlined">public</span>
+                </button>
+                <div class="target-inline-field" [class.expanded]="defaultTargetPlatform === 'web'">
+                  <input class="field-input" type="url" placeholder="URL padrão do site" [(ngModel)]="defaultTargetUrl" />
+                </div>
+              </div>
+            </div>
+          </div>
           }
-
-          <!-- Borderless task input -->
-          <div class="composer-input-area">
-            <textarea
-              id="task-input-field"
-              class="composer-textarea"
-              rows="3"
-              [(ngModel)]="taskGoal"
-              [disabled]="isSubmitting()"
-              placeholder="Describe what you want to achieve on your phone (e.g. Open Gmail and search for latest emails)..."
-              (keydown.control.enter)="runTask()"
-              (keydown.meta.enter)="runTask()"
-            ></textarea>
-          </div>
-
-          <!-- Contextual Model Descriptor Strip (Clean & Unified for Flash & Pro) -->
-          <div class="composer-model-descriptor" [class.is-pro]="selectedProfile() === 'pro'">
-            <div class="descriptor-icon-wrap">
-              <span class="material-symbols-outlined">{{ selectedProfile() === 'flash' ? 'bolt' : 'psychology' }}</span>
-            </div>
-            <div class="descriptor-body">
-              @if (selectedProfile() === 'flash') {
-                <p class="desc-line">
-                  <span class="mode-name">Flash</span>
-                  <span class="bullet">·</span>
-                  <span>Token-efficient, rapid <strong>3–5s/step</strong> decisions straight from the live screen. Best for everyday tasks with a clear path, however long they run.</span>
-                  <span class="limitation-tag">(No plan, no result check, no ADB commands)</span>
-                </p>
-              } @else {
-                <p class="desc-line">
-                  <span class="mode-name">Pro</span>
-                  <span class="bullet">·</span>
-                  <span>Plans first, checks its results and recovers when a tap is blocked. Handles <strong>100+ step</strong> workflows and live phone monitoring (<strong>15–40s</strong> / step).</span>
-                </p>
-              }
-            </div>
-          </div>
-
-          <!-- Error Banner if any -->
-          @if (errorMessage()) {
-            <div class="error-banner">
-              <span class="material-symbols-outlined error-icon">error</span>
-              <span>{{ errorMessage() }}</span>
-            </div>
-          }
-
-          <!-- Composer Bottom Action Bar -->
-          <div class="composer-action-bar">
-            <div class="bar-left">
-              <!-- Frosted Glass Architecture Toggle Capsule -->
-              <div class="model-toggle-capsule">
-                <button
-                  type="button"
-                  class="model-toggle-btn btn-flash"
-                  [class.active]="selectedProfile() === 'flash'"
-                  (click)="setProfile('flash')"
-                  title="Flash: fast single-look loop for everyday app tasks (3–5s/step)"
-                >
-                  <span class="material-symbols-outlined btn-icon">bolt</span>
-                  <span class="btn-text">Flash</span>
-                </button>
-                <button
-                  type="button"
-                  class="model-toggle-btn btn-pro"
-                  [class.active]="selectedProfile() === 'pro'"
-                  (click)="setProfile('pro')"
-                  title="Pro: plans first, checks results and recovers from blocked steps. For long or complex tasks (15–40s/step)"
-                >
-                  <span class="material-symbols-outlined btn-icon">psychology</span>
-                  <span class="btn-text">Pro</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="bar-right">
-              @if (taskGoal().length > 0) {
-                <span class="char-count">{{ taskGoal().length }} chars</span>
-              }
-
-              <!-- Run Button -->
-              <button
-                type="button"
-                class="btn-run-composer"
-                [class.btn-run-pro]="selectedProfile() === 'pro'"
-                [disabled]="!taskGoal().trim() || isSubmitting() || !isReady()"
-                [title]="!isReady() ? (adbProbe()?.summary === 'Device Locked' ? 'Unlock the Android device before running' : 'Complete System Setup before running') : 'Run task'"
-                (click)="runTask()"
-              >
-                @if (isSubmitting()) {
-                  <span class="spinner"></span><span>Starting...</span>
-                } @else {
-                  <span class="material-symbols-outlined run-icon">play_arrow</span><span>Run Task</span>
-                }
-              </button>
-            </div>
-          </div>
         </div>
-
-        <!-- Pro Mode Standalone Expected Output Card (Clean & Minimalist) -->
-        @if (selectedProfile() === 'pro') {
-          <div class="pro-outputter-standalone-card">
-            <div class="outputter-card-header">
-              <span class="outputter-title">Expected Output</span>
-              <span class="outputter-optional-tag">(Optional)</span>
-            </div>
-
-            <div class="outputter-input-wrapper">
-              <input
-                type="text"
-                class="outputter-standalone-input"
-                [ngModel]="expectedOutput()"
-                (ngModelChange)="expectedOutput.set($event)"
-                placeholder="Specify expected output or schema (e.g. 'Extract SMS verification code as JSON' or 'Summary of discounts and total price')..."
-                spellcheck="false"
-              />
-              @if (expectedOutput().trim()) {
-                <button
-                  type="button"
-                  class="btn-clear-standalone"
-                  (click)="expectedOutput.set('')"
-                  title="Clear expected output"
-                >
-                  <span class="material-symbols-outlined">close</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Pro Mode Tuning Card: verification depth & explorer perception sliders -->
-          <div class="pro-tuning-card" [class.tip-open]="activeTuningTip() !== null">
-            <div class="tuning-card-header">
-              <span class="tuning-title">Pro settings</span>
-              @if (!isTuningDefault()) {
-                <button type="button" class="btn-tuning-reset" (click)="resetTuning()" title="Back to the defaults">Reset</button>
-              }
-            </div>
-
-            <div class="tuning-sliders">
-              @for (slider of tuningSliders(); track slider.kind) {
-                <div
-                  class="tuning-slider"
-                  [class.verify]="slider.kind === 'verify'"
-                  [class.explore]="slider.kind === 'explore'"
-                  [class.dragging]="activeTuningTip() === slider.kind"
-                  [style.--pct]="slider.fraction"
-                >
-                  <div class="slider-head">
-                    <span class="slider-name">{{ slider.name }}</span>
-                    <span class="slider-value">{{ slider.level.label }}</span>
-                  </div>
-                  <div class="slider-ends" aria-hidden="true">
-                    <span>{{ slider.ends[0] }}</span>
-                    <span>{{ slider.ends[1] }}</span>
-                  </div>
-
-                  <div
-                    class="slider-track-wrap"
-                    (pointerenter)="showTuningTip(slider.kind)"
-                    (pointerleave)="hideTuningTip(slider.kind)"
-                  >
-                    <div class="slider-rail" aria-hidden="true">
-                      <div class="slider-fill"></div>
-                      @for (lvl of slider.ladder; track lvl.id; let i = $index) {
-                        <span
-                          class="slider-notch"
-                          [class.reached]="i <= slider.index"
-                          [style.--n]="notchFraction(i, slider.ladder.length)"
-                        ></span>
-                      }
-                      @if (slider.index === slider.ladder.length - 1) {
-                        <!-- Re-created each time the thumb reaches the end, so the spread replays. -->
-                        <div class="slider-solid"></div>
-                        <svg class="slider-dither" width="100%" height="6" aria-hidden="true">
-                          @for (px of ditherPixels; track $index) {
-                            <rect
-                              [attr.x]="px.x + '%'"
-                              [attr.y]="px.y"
-                              width="2"
-                              height="2"
-                              [style.opacity]="px.opacity"
-                              [style.animation-delay.ms]="px.delay"
-                            />
-                          }
-                        </svg>
-                      }
-                    </div>
-                    <div class="slider-thumb" aria-hidden="true"></div>
-                    @if (slider.index === slider.ladder.length - 1) {
-                      <span class="thumb-ripple" aria-hidden="true"></span>
-                    }
-                    <input
-                      type="range"
-                      class="slider-input"
-                      min="0"
-                      [max]="slider.ladder.length - 1"
-                      step="1"
-                      [value]="slider.index"
-                      (input)="setTuningIndex(slider.kind, $any($event.target).value)"
-                      (focus)="showTuningTip(slider.kind)"
-                      (blur)="hideTuningTip(slider.kind)"
-                      [attr.aria-label]="slider.name"
-                      [attr.aria-valuetext]="slider.level.label + ': ' + slider.level.tagline"
-                    />
-
-                    @if (activeTuningTip() === slider.kind) {
-                      <div class="tuning-tip-arrow" aria-hidden="true"></div>
-                      <div class="tuning-tip" role="tooltip">
-                        <div class="tip-heading">
-                          <span class="tip-title">{{ slider.level.label }}</span>
-                          <span class="tip-latency">{{ slider.level.latency }}</span>
-                        </div>
-                        <p class="tip-tagline">{{ slider.level.tagline }}</p>
-                        <div class="tip-section">
-                          <span class="tip-section-title">What happens</span>
-                          <ul>
-                            @for (line of slider.level.runs; track $index) {
-                              <li>{{ line }}</li>
-                            }
-                          </ul>
-                        </div>
-                        @if (slider.level.skips?.length) {
-                          <div class="tip-section skips">
-                            <span class="tip-section-title">Not included</span>
-                            <ul>
-                              @for (line of slider.level.skips; track $index) {
-                                <li>{{ line }}</li>
-                              }
-                            </ul>
-                          </div>
-                        }
-                        <div class="tip-best">
-                          <span class="tip-section-title">Use it for</span>
-                          <span>{{ slider.level.bestFor }}</span>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- Recommended Tasks Hub (Clean & Direct) -->
-        <div class="smart-suggestions-container">
-          <!-- Header Bar: Clean Category Tabs & Shuffle -->
-          <div class="suggestions-header-bar">
-            <div class="header-left">
-              <div class="section-label">
-                <span class="material-symbols-outlined section-icon">auto_awesome</span>
-                <span class="label-text">Recommended Tasks</span>
-              </div>
-
-              <!-- Filter Tabs -->
-              <div class="category-tabs-group">
-                <button
-                  type="button"
-                  class="cat-tab-btn"
-                  [class.active]="selectedCategory() === 'all'"
-                  (click)="setCategory('all')"
-                >
-                  <span>All</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="cat-tab-btn cat-flash"
-                  [class.active]="selectedCategory() === 'flash'"
-                  (click)="setCategory('flash')"
-                >
-                  <span class="material-symbols-outlined tab-mini-icon">bolt</span>
-                  <span>Flash</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="cat-tab-btn cat-pro"
-                  [class.active]="selectedCategory() === 'pro'"
-                  (click)="setCategory('pro')"
-                >
-                  <span class="material-symbols-outlined tab-mini-icon">psychology</span>
-                  <span>Pro</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="cat-tab-btn"
-                  [class.active]="selectedCategory() === 'cross_app'"
-                  (click)="setCategory('cross_app')"
-                >
-                  <span class="material-symbols-outlined tab-mini-icon">sync_alt</span>
-                  <span>Multi-App</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="cat-tab-btn"
-                  [class.active]="selectedCategory() === 'monitor'"
-                  (click)="setCategory('monitor')"
-                >
-                  <span class="material-symbols-outlined tab-mini-icon">monitoring</span>
-                  <span>Monitor</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="header-right">
-              <button type="button" class="btn-shuffle-suggestions" (click)="shuffleSuggestions()" title="Discover more tasks">
-                <span class="material-symbols-outlined shuffle-icon">shuffle</span>
-                <span>Shuffle</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Suggestions Grid -->
-          <div class="suggestions-cards-grid">
-            @for (item of filteredSuggestions(); track item.id) {
-              <div
-                class="suggestion-card"
-                [class.is-pro-card]="item.profile === 'pro'"
-                [class.is-flash-card]="item.profile === 'flash'"
-                (click)="applySuggestion(item)"
-              >
-                <!-- Top Row: App Icon + Name + Mode Badge -->
-                <div class="card-top-row">
-                  <div class="app-icons-cluster">
-                    @for (app of item.apps; track app.name) {
-                      <div class="app-icon-badge" [title]="app.name">
-                        <span class="material-symbols-outlined">{{ app.icon }}</span>
-                      </div>
-                    }
-                    <span class="app-names-label">{{ getAppNamesDisplay(item.apps) }}</span>
-                  </div>
-
-                  <span class="mode-badge" [class.mode-pro]="item.profile === 'pro'" [class.mode-flash]="item.profile === 'flash'"
-                    [title]="item.profile === 'pro' ? 'Uses ARTEMIS Pro (Multi-Agent Cognitive State Graph)' : 'Uses ARTEMIS Flash (Reactive Fast Loop)'">
-                    {{ item.profile === 'pro' ? 'Pro' : 'Flash' }}
-                  </span>
-                </div>
-
-                <!-- Middle Content: Title + Description -->
-                <div class="card-body">
-                  <h4 class="card-title">{{ item.title }}</h4>
-                  <p class="card-desc">{{ item.description }}</p>
-                </div>
-
-                <!-- Bottom Footer Row: Tag & Action -->
-                <div class="card-footer-row">
-                  <span class="tag-pill">{{ item.tag }}</span>
-                  <div class="use-prompt-action">
-                    <span>Use</span>
-                    <span class="material-symbols-outlined action-arrow">arrow_forward</span>
-                  </div>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-
 
       </section>
     }
+
 
   </main>
 </div>

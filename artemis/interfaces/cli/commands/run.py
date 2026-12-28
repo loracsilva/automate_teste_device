@@ -43,6 +43,7 @@ logger = get_logger(__name__)
 
 async def execute_task(
     goal: str,
+    platform: str | None = None,
     device_serial: str | None = None,
     session_id: str | None = None,
     locked_app_package: str | None = None,
@@ -68,6 +69,7 @@ async def execute_task(
 
     Args:
         goal: Target objective to achieve on the mobile device.
+        platform: Target platform: 'android' (default), 'ios', or 'web'.
         locked_app_package: Optional package name to constrain actions to.
         test_name: Optional test identifier for trace directory naming.
         traces_output_path_str: Destination path for recording traces.
@@ -134,21 +136,37 @@ async def execute_task(
             pro_mode=explorer_pro_mode,
         )
 
-    target_serial = (
-        device_serial or settings.ADB_DEVICE_SERIAL or os.environ.get("ADB_DEVICE_SERIAL")
-    )
-    if not target_serial:
-        try:
-            from artemis.runtime import device_pool
+    from artemis.context import DevicePlatform
 
-            target_serial = device_pool.select_device()
-        except Exception:
-            target_serial = None
+    platform_name = (platform or "android").strip().lower()
+    try:
+        device_platform = DevicePlatform(platform_name)
+    except ValueError as e:
+        raise typer.BadParameter(
+            f"Unknown --platform '{platform_name}'. Use android, ios or web."
+        ) from e
 
-    if target_serial:
-        from artemis.context import DevicePlatform
+    if device_platform == DevicePlatform.ANDROID:
+        target_serial = (
+            device_serial or settings.ADB_DEVICE_SERIAL or os.environ.get("ADB_DEVICE_SERIAL")
+        )
+        if not target_serial:
+            try:
+                from artemis.runtime import device_pool
 
-        config.for_device(DevicePlatform.ANDROID, target_serial)
+                target_serial = device_pool.select_device()
+            except Exception:
+                target_serial = None
+        if target_serial:
+            config.for_device(DevicePlatform.ANDROID, target_serial)
+    else:
+        # iOS UDID or web browser label: no ADB device pool applies here.
+        # --device-serial doubles as the generic device identifier.
+        if device_platform == DevicePlatform.IOS:
+            os.environ["ARTEMIS_IOS_MODE"] = "1"
+        elif device_platform == DevicePlatform.WEB:
+            os.environ["ARTEMIS_WEB_MODE"] = "1"
+        config.for_device(device_platform, device_serial or f"{device_platform.value}-device")
 
     if graph_config_callbacks:
         config.with_graph_config_callbacks(graph_config_callbacks)
@@ -273,12 +291,21 @@ def run_command(
             ),
         ),
     ] = None,
+    platform: Annotated[
+        str,
+        typer.Option(
+            "--platform",
+            help="Target platform: 'android' (default, via ADB), 'ios' (via WDA, "
+            "needs its port forwarded locally) or 'web' (via Playwright).",
+        ),
+    ] = "android",
     device_serial: Annotated[
         str | None,
         typer.Option(
             "--device-serial",
             "-s",
-            help="Target specific Android device by serial number (e.g. emulator-5554).",
+            help="Device identifier: Android serial (e.g. emulator-5554), iOS UDID, "
+            "or a free-form label for --platform web.",
         ),
     ] = None,
     session_id: Annotated[
@@ -296,7 +323,7 @@ def run_command(
         ),
     ] = False,
 ) -> None:
-    """Run an autonomous UI automation task on the connected Android device."""
+    """Run an autonomous UI automation task on Android, iOS or web (--platform)."""
     ensure_video_recording_available(with_video_recording_tools)
 
     console = Console()
@@ -305,9 +332,16 @@ def run_command(
         os.environ.get("ARTEMIS_TASK_WORKER") == "1"
         or os.environ.get("ARTEMIS_DEVICE_QUEUE_TICKET") is not None
     )
-    is_standalone = standalone or os.environ.get("ARTEMIS_STANDALONE") == "1"
+    # The Artemis Daemon's task queue is built around the Android ADB device
+    # pool (device_pool.select_device()); iOS/web have no such pool, so they
+    # always run standalone instead of being queued against it.
+    is_standalone = (
+        standalone
+        or os.environ.get("ARTEMIS_STANDALONE") == "1"
+        or platform.strip().lower() != "android"
+    )
 
-    # All platforms route through unified Artemis Daemon unless specifically configured as standalone
+    # Android routes through the unified Artemis Daemon unless specifically configured as standalone
     if not is_worker and not is_standalone:
         try:
             import uuid
@@ -408,6 +442,7 @@ def run_command(
         asyncio.run(
             execute_task(
                 goal=goal,
+                platform=platform,
                 device_serial=device_serial,
                 session_id=session_id,
                 locked_app_package=locked_app_package,

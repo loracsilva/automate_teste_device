@@ -394,6 +394,59 @@ class ReadinessEngine:
 
         return emulator_manager.dismiss()
 
+    async def disconnect_all_devices(self) -> dict[str, Any]:
+        """Unlink every connected device/emulator: `adb disconnect` (drops all
+        wireless/remote ADB connections), stop any Artemis-launched emulator,
+        and clear the active device selection so nothing auto-reconnects."""
+        if not adb_server_connection.current_endpoint().is_local_default:
+            return {
+                "success": False,
+                "message": "Switch to local ADB before disconnecting devices.",
+            }
+        adb_path = toolchain.resolve("adb") or "adb"
+
+        def _disconnect_sync() -> str:
+            try:
+                res = subprocess.run(
+                    [adb_path, "disconnect"],
+                    capture_output=True,
+                    text=True,
+                    timeout=8,
+                )
+                return (res.stdout + "\n" + res.stderr).strip()
+            except Exception as exc:
+                return f"Error running adb disconnect: {exc}"
+
+        logger.info("[ReadinessEngine] Disconnecting all devices and emulators...")
+        adb_disconnect_output = await asyncio.to_thread(_disconnect_sync)
+
+        from artemis.core.diagnostics.emulator_manager import (
+            EmulatorLaunchStage,
+            emulator_manager,
+        )
+
+        emulator_stop_result: dict[str, Any] | None = None
+        try:
+            if emulator_manager.get_status().status not in (
+                EmulatorLaunchStage.IDLE,
+                EmulatorLaunchStage.STOPPED,
+                EmulatorLaunchStage.FAILED,
+            ):
+                emulator_stop_result = await emulator_manager.stop()
+            emulator_manager.dismiss()
+        except Exception as exc:
+            emulator_stop_result = {"success": False, "message": str(exc)}
+
+        self.set_probe_target_serial(None)
+        self.invalidate_cache()
+
+        return {
+            "success": True,
+            "message": "All devices and emulators disconnected.",
+            "adb_disconnect_output": adb_disconnect_output,
+            "emulator_stop_result": emulator_stop_result,
+        }
+
     async def connect_wireless_adb(self, host: str, port: int = 5555) -> dict[str, Any]:
         """Connect to an Android device over Wi-Fi via adb connect."""
         if not adb_server_connection.current_endpoint().is_local_default:

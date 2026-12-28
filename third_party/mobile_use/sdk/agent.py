@@ -441,6 +441,18 @@ class AgentBase:
             agent_config=self._config,
         )
 
+        # Android's ADB driver treats connect() as advisory (the device is
+        # lazily opened on first use), but the web/iOS drivers need it to
+        # actually launch the browser / attach to WDA before any screenshot
+        # can be captured.
+        if self._device_context.mobile_platform != DevicePlatform.ANDROID:
+            from artemis.drivers.factory import get_driver
+
+            try:
+                await get_driver(context).connect()
+            except Exception as exc:
+                logger.error(f"[{task_name}] Driver connect() failed: {exc}")
+
         output_config = None
         if request.output_description or request.output_format:
             output_config = OutputConfig(
@@ -760,13 +772,22 @@ class AgentBase:
                 try:
                     await self._finalize_tracing_safely(task=task, context=context)
                 finally:
-                    if os.environ.get("ARTEMIS_CLOUD_MODE") != "1":
-                        try:
+                    try:
+                        if os.environ.get("ARTEMIS_CLOUD_MODE") != "1":
                             if self._ui_adb_client is not None:
                                 await asyncio.to_thread(self._ui_adb_client.disconnect)
-                        finally:
-                            if device_lock is not None:
-                                await asyncio.to_thread(device_lock.release)
+                            if self._device_context.mobile_platform != DevicePlatform.ANDROID:
+                                from artemis.drivers.factory import get_driver
+
+                                try:
+                                    await get_driver(context).disconnect()
+                                except Exception as exc:
+                                    logger.warning(
+                                        f"[{task_name}] Driver disconnect() failed: {exc}"
+                                    )
+                    finally:
+                        if device_lock is not None:
+                            await asyncio.to_thread(device_lock.release)
 
         async with self._task_lock:
             if self._current_task and not self._current_task.done():
@@ -996,7 +1017,12 @@ class AgentBase:
             host=self._config.servers.adb_host,
             port=self._config.servers.adb_port,
         )
-        self._ui_adb_client = create_screen_client(device_id)
+        # The ADB/scrcpy-based UI hierarchy client has no web or iOS
+        # equivalent; those drivers expose their own screenshot/snapshot
+        # paths directly (see WebPlaywrightDriver, WdaDriver).
+        self._ui_adb_client = (
+            create_screen_client(device_id) if platform == DevicePlatform.ANDROID else None
+        )
 
     async def _get_device_context(
         self,

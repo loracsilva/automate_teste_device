@@ -165,6 +165,7 @@ def _get_session_video_sync(session_id: str):
             "has_video": True,
             "video_url": versioned_url,
             "video_segments": video_segments,
+            "recording_start_time": (recording or {}).get("start_time") or row_dict.get("start_time"),
         }
 
     return {

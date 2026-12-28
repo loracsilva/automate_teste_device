@@ -25,7 +25,7 @@ limitations under the License.
         (click)="agentService.activeTab.set('tasks')"
         >
         <span class="material-symbols-outlined tab-icon">list_alt</span>
-        <span class="tab-text">Task Queue</span>
+        <span class="tab-text">Fila de Tarefas</span>
       </button>
       <button
         class="tab-selector-btn"
@@ -33,17 +33,28 @@ limitations under the License.
         (click)="agentService.activeTab.set('notes')"
         >
         <span class="material-symbols-outlined tab-icon">description</span>
-        <span class="tab-text">Notes & Plans</span>
+        <span class="tab-text">Notas e Planos</span>
       </button>
     </div>
 
     <div class="header-right">
+      @if (activeQueue().length > 0 && agentService.activeTab() === 'tasks') {
+        <button
+          class="btn-kill-all"
+          (click)="stopTasks(true)"
+          title="Parar todas as tarefas em execução e na fila"
+          aria-label="Parar todas as tarefas em execução e na fila"
+          [disabled]="isSubmitting()"
+          >
+          <span class="material-symbols-outlined">stop_circle</span>
+        </button>
+      }
       @if (agentService.sessions().length > 0 && agentService.activeTab() === 'tasks') {
         <button
           class="btn-clear-history"
           (click)="clearHistory()"
-          title="Clear all tasks and history"
-          aria-label="Clear all tasks and history"
+          title="Limpar tarefas e histórico"
+          aria-label="Limpar tarefas e histórico"
           [disabled]="isSubmitting()"
           >
           <span class="material-symbols-outlined">delete</span>
@@ -58,11 +69,12 @@ limitations under the License.
     @if (agentService.activeTab() === 'tasks') {
       <!-- Active Queue Section -->
       <div class="queue-section-header">
-        <span class="material-symbols-outlined section-icon">bolt</span> Active Queue ({{ activeQueue().length }})
+        <span class="material-symbols-outlined section-icon">bolt</span> Fila Ativa ({{ activeQueue().length }})
       </div>
       @if (activeQueue().length === 0) {
         <div class="empty-section-placeholder">
-          No active or queued tasks.
+          <span class="material-symbols-outlined">check_circle</span>
+          Nenhuma tarefa ativa ou na fila.
         </div>
       }
       @for (session of activeQueue(); track trackSession($index, session)) {
@@ -77,11 +89,11 @@ limitations under the License.
               @if (getTaskStatus(session) === 'running') {
                 <span class="status-dot"></span>
               }
-              {{ getTaskStatus(session) | uppercase }}
+              {{ getStatusLabel(session) | uppercase }}
             </span>
             <div class="task-card-header-actions">
               @if (getDeviceSerial(session)) {
-                <span class="task-device" [title]="'Device: ' + getDeviceSerial(session)">
+                <span class="task-device" [title]="'Dispositivo: ' + getDeviceSerial(session)">
                   <span class="material-symbols-outlined device-icon">phone_android</span>
                   <span class="device-name">{{ getDeviceSerial(session) }}</span>
                 </span>
@@ -95,8 +107,8 @@ limitations under the License.
                   type="button"
                   class="btn-stop-card"
                   (click)="stopTask(session.session_id, $event)"
-                  title="Stop this task"
-                  aria-label="Stop this task"
+                  title="Parar esta tarefa"
+                  aria-label="Parar esta tarefa"
                   >
                   <span class="material-symbols-outlined">stop_circle</span>
                 </button>
@@ -106,8 +118,8 @@ limitations under the License.
                   type="button"
                   class="btn-delete-card"
                   (click)="deleteTask(session.session_id, $event)"
-                  title="Delete this task"
-                  aria-label="Delete this task"
+                  title="Excluir esta tarefa"
+                  aria-label="Excluir esta tarefa"
                   [disabled]="isSubmitting()"
                   >
                   <span class="material-symbols-outlined">delete</span>
@@ -116,23 +128,24 @@ limitations under the License.
             </div>
           </div>
           <div class="task-goal" title="{{ session.initial_goal }}">
-            {{ session.initial_goal || 'Unnamed Task' }}
+            {{ session.initial_goal || 'Tarefa sem nome' }}
           </div>
           <div class="task-card-footer">
             <span class="task-id" [title]="session.session_id">ID: {{ session.session_id }}</span>
-            <span class="task-date">{{ session.start_time * 1000 | date:'MM/dd/yy' }}</span>
+            <span class="task-date">{{ session.start_time * 1000 | date:'dd/MM/yy' }}</span>
           </div>
         </div>
       }
       <!-- Collapsible History Section -->
       <details class="history-section" open>
         <summary class="history-summary">
-          <span class="material-symbols-outlined section-icon">history</span> Past Runs & History ({{ historyTasks().length }})
+          <span class="material-symbols-outlined section-icon">history</span> Histórico de Execuções ({{ historyTasks().length }})
         </summary>
         <div class="history-list-wrapper">
           @if (historyTasks().length === 0) {
             <div class="empty-section-placeholder">
-              No past tasks.
+              <span class="material-symbols-outlined">inbox</span>
+              Nenhuma tarefa no histórico.
             </div>
           }
           @for (session of historyTasks(); track trackSession($index, session)) {
@@ -147,11 +160,11 @@ limitations under the License.
                   @if (getTaskStatus(session) === 'running') {
                     <span class="status-dot"></span>
                   }
-                  {{ getTaskStatus(session) | uppercase }}
+                  {{ getStatusLabel(session) | uppercase }}
                 </span>
                 <div class="task-card-header-actions">
                   @if (getDeviceSerial(session)) {
-                    <span class="task-device" [title]="'Device: ' + getDeviceSerial(session)">
+                    <span class="task-device" [title]="'Dispositivo: ' + getDeviceSerial(session)">
                       <span class="material-symbols-outlined device-icon">phone_android</span>
                       <span class="device-name">{{ getDeviceSerial(session) }}</span>
                     </span>
@@ -165,8 +178,8 @@ limitations under the License.
                       type="button"
                       class="btn-delete-card"
                       (click)="deleteTask(session.session_id, $event)"
-                      title="Delete this task"
-                      aria-label="Delete this task"
+                      title="Excluir esta tarefa"
+                      aria-label="Excluir esta tarefa"
                       [disabled]="isSubmitting()"
                       >
                       <span class="material-symbols-outlined">delete</span>
@@ -175,11 +188,11 @@ limitations under the License.
                 </div>
               </div>
               <div class="task-goal" title="{{ session.initial_goal }}">
-                {{ session.initial_goal || 'Unnamed Task' }}
+                {{ session.initial_goal || 'Tarefa sem nome' }}
               </div>
               <div class="task-card-footer">
                 <span class="task-id" [title]="session.session_id">ID: {{ session.session_id }}</span>
-                <span class="task-date">{{ session.start_time * 1000 | date:'MM/dd/yy' }}</span>
+                <span class="task-date">{{ session.start_time * 1000 | date:'dd/MM/yy' }}</span>
               </div>
             </div>
           }
@@ -212,8 +225,8 @@ limitations under the License.
             <div class="empty-notes-icon">
               <span class="material-symbols-outlined">description</span>
             </div>
-            <h4 class="empty-notes-title">No Notes & Plans</h4>
-            <p class="empty-notes-subtitle">No notes or structured plans were recorded for this session.</p>
+            <h4 class="empty-notes-title">Sem Notas e Planos</h4>
+            <p class="empty-notes-subtitle">Nenhuma nota ou plano estruturado foi registrado para esta sessão.</p>
           </div>
         }
         <!-- Notes Content Viewer (Clean card blocks matching the second screenshot style) -->

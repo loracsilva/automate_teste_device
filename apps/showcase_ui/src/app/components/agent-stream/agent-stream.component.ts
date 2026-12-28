@@ -890,6 +890,22 @@ export class AgentStreamComponent implements AfterViewInit {
     return 'completed';
   }
 
+  private static readonly STATUS_LABELS: Record<string, string> = {
+    running: 'Rodando',
+    paused: 'Pausado',
+    completed: 'Concluído',
+    pending: 'Pendente',
+    failed: 'Falhou',
+    cancelled: 'Cancelado'
+  };
+
+  /**
+   * PT-BR label for a task's status badge
+   */
+  public getStatusLabel(session: Session): string {
+    return AgentStreamComponent.STATUS_LABELS[this.getTaskStatus(session)] || this.getTaskStatus(session);
+  }
+
   /**
    * Determine the device serial number for the session
    */
@@ -2046,21 +2062,6 @@ export class AgentStreamComponent implements AfterViewInit {
       }
     }
     return JSON.stringify(data, null, 2);
-  }
-
-  public getStatusLabel(status: string): string {
-    switch (status) {
-      case 'idle':
-        return 'Idle';
-      case 'running':
-        return 'Running';
-      case 'completed':
-        return 'Completed';
-      case 'offline':
-        return 'Offline';
-      default:
-        return status.toUpperCase();
-    }
   }
 
   /**

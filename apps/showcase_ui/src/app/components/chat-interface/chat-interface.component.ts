@@ -95,7 +95,7 @@ export class ChatInterfaceComponent {
       error: (err) => {
         console.error('Failed to submit task:', err);
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.detail || 'The runner is busy. Please wait for the current task to finish.');
+        this.errorMessage.set(err.error?.detail || 'O executor está ocupado. Aguarde a tarefa atual terminar.');
         // Auto-dismiss error banner after 5 seconds
         setTimeout(() => {
           this.errorMessage.set(null);
@@ -121,6 +121,9 @@ export class ChatInterfaceComponent {
    * Stop the currently running task and optionally clear the backend queue
    */
   public stopTasks(stopAll: boolean = false): void {
+    if (stopAll && !confirm('Tem certeza que deseja parar todas as tarefas em execução e na fila?')) {
+      return;
+    }
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
     this.agentService.stopTask(stopAll);
@@ -133,7 +136,7 @@ export class ChatInterfaceComponent {
    * Clear all database data/history to start fresh
    */
   public clearHistory(): void {
-    if (!confirm('Are you sure you want to clear all tasks and history? This cannot be undone.')) {
+    if (!confirm('Tem certeza que deseja limpar todas as tarefas e o histórico? Esta ação não pode ser desfeita.')) {
       return;
     }
     this.isSubmitting.set(true);
@@ -145,7 +148,7 @@ export class ChatInterfaceComponent {
       error: (err: any) => {
         console.error('Failed to clear history:', err);
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.detail || 'Failed to clear history.');
+        this.errorMessage.set(err.error?.detail || 'Falha ao limpar o histórico.');
       }
     });
   }
@@ -155,7 +158,7 @@ export class ChatInterfaceComponent {
    */
   public deleteTask(sessionId: string, event: MouseEvent): void {
     event.stopPropagation();
-    if (!confirm(`Are you sure you want to delete this task? This cannot be undone.`)) {
+    if (!confirm('Tem certeza que deseja excluir esta tarefa? Esta ação não pode ser desfeita.')) {
       return;
     }
     this.isSubmitting.set(true);
@@ -167,7 +170,7 @@ export class ChatInterfaceComponent {
       error: (err: any) => {
         console.error(`Failed to delete task ${sessionId}:`, err);
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.detail || 'Failed to delete task.');
+        this.errorMessage.set(err.error?.detail || 'Falha ao excluir a tarefa.');
       }
     });
   }
@@ -189,6 +192,22 @@ export class ChatInterfaceComponent {
       return this.agentService.agentStatus() as 'running' | 'paused';
     }
     return 'completed';
+  }
+
+  private static readonly STATUS_LABELS: Record<string, string> = {
+    running: 'Rodando',
+    paused: 'Pausado',
+    completed: 'Concluído',
+    pending: 'Pendente',
+    failed: 'Falhou',
+    cancelled: 'Cancelado'
+  };
+
+  /**
+   * PT-BR label for a task's status badge
+   */
+  public getStatusLabel(session: Session): string {
+    return ChatInterfaceComponent.STATUS_LABELS[this.getTaskStatus(session)] || this.getTaskStatus(session);
   }
 
   /**

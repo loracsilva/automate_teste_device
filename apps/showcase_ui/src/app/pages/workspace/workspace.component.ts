@@ -57,6 +57,19 @@ export class WorkspaceComponent implements OnInit {
   public errorMessage = signal<string | null>(null);
   public selectedProfile = signal<'flash' | 'pro'>('flash');
 
+  // Automation target: 'android' (an app on the connected device, via ADB) or
+  // 'web' (a site via Playwright, navigating to targetUrl before the task's
+  // own goal). Chosen up front, right in the task composer.
+  public targetPlatform = signal<'android' | 'web'>('android');
+  private targetUrlSignal = signal<string>('');
+  public get targetUrl(): string { return this.targetUrlSignal(); }
+  public set targetUrl(value: string) { this.targetUrlSignal.set(value); }
+  // Optional: lock the app target to a specific package (otherwise whatever
+  // app is already open/foreground on the device is used).
+  private targetPackageSignal = signal<string>('');
+  public get targetPackage(): string { return this.targetPackageSignal(); }
+  public set targetPackage(value: string) { this.targetPackageSignal.set(value); }
+
   // Expand States (Signals for 0-latency reactivity)
   public isHoveringCard = signal<boolean>(false);
   public isInputFocused = signal<boolean>(false);
@@ -69,6 +82,14 @@ export class WorkspaceComponent implements OnInit {
       if (saved === 'flash' || saved === 'pro') {
         this.selectedProfile.set(saved);
       }
+
+      // Pre-fill the target toggle from the default set in Configurações.
+      const platform = localStorage.getItem('artemis_default_target_platform');
+      if (platform === 'android' || platform === 'web') {
+        this.targetPlatform.set(platform);
+      }
+      this.targetPackageSignal.set(localStorage.getItem('artemis_default_target_package') || '');
+      this.targetUrlSignal.set(localStorage.getItem('artemis_default_target_url') || '');
     }
 
     // The global ⌘K/Ctrl+K shortcut is registered outside the Angular zone so
@@ -96,6 +117,22 @@ export class WorkspaceComponent implements OnInit {
   }
 
   /**
+   * Switch the automation target between the local Android device and a web
+   * browser (Playwright). Resets the URL field when leaving 'web'.
+   */
+  public setTargetPlatform(platform: 'android' | 'web', event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.targetPlatform.set(platform);
+    if (platform === 'android') {
+      this.targetUrl = '';
+    } else {
+      this.targetPackage = '';
+    }
+  }
+
+  /**
    * Computed boolean whether the currently viewed task is actively running or paused.
    * Only displays the stop/cancel button when inspecting an active task.
    */
@@ -112,13 +149,13 @@ export class WorkspaceComponent implements OnInit {
       const truncated = session.initial_goal.length > 45
         ? session.initial_goal.substring(0, 42) + '...'
         : session.initial_goal;
-      return `Stop current task: "${truncated}"`;
+      return `Parar tarefa atual: "${truncated}"`;
     }
     const curId = this.agentService.currentSessionId();
     if (curId) {
-      return `Stop current task (${curId})`;
+      return `Parar tarefa atual (${curId})`;
     }
-    return 'Stop current running task';
+    return 'Parar tarefa em execução';
   });
 
   /**
@@ -215,12 +252,49 @@ export class WorkspaceComponent implements OnInit {
     }
   }
 
+  // Shown when the task is submitted with no target parameters registered
+  // yet (no package name, no URL), so the user picks App x Site explicitly
+  // instead of silently running against whatever platform happens to be
+  // toggled.
+  public showTargetPrompt = signal<boolean>(false);
+
   /**
    * Submit a new task instruction
    */
   public submitTask(): void {
     const goal = this.taskInput.trim();
     if (!goal || this.isSubmitting()) {
+      return;
+    }
+    if (!this.targetUrl.trim() && !this.targetPackage.trim()) {
+      this.showTargetPrompt.set(true);
+      return;
+    }
+    this.performSubmit();
+  }
+
+  /**
+   * Resolve the "no target configured" prompt: lock in the chosen platform
+   * and proceed with submission.
+   */
+  public resolveTargetPrompt(platform: 'android' | 'web'): void {
+    this.targetPlatform.set(platform);
+    this.showTargetPrompt.set(false);
+    this.performSubmit();
+  }
+
+  public cancelTargetPrompt(): void {
+    this.showTargetPrompt.set(false);
+  }
+
+  private performSubmit(): void {
+    const goal = this.taskInput.trim();
+    const isWeb = this.targetPlatform() === 'web';
+    const url = this.targetUrl.trim();
+    const packageName = this.targetPackage.trim();
+    if (isWeb && !url) {
+      this.errorMessage.set('Informe a URL do site antes de iniciar a tarefa.');
+      setTimeout(() => this.errorMessage.set(null), 4000);
       return;
     }
 
@@ -232,7 +306,18 @@ export class WorkspaceComponent implements OnInit {
     }
     this.isInputFocused.set(false);
 
-    this.agentService.runTask(goal, this.selectedProfile()).subscribe({
+    // A web target has no installed app to open: fold the starting URL into
+    // the goal itself so the agent's first action is navigating there.
+    const effectiveGoal = isWeb ? `Acesse ${url} e então: ${goal}` : goal;
+    const target = isWeb
+      ? ({ platform: 'web', url } as const)
+      : packageName
+        ? ({ platform: 'android', packageName } as const)
+        : undefined;
+
+    this.agentService
+      .runTask(effectiveGoal, this.selectedProfile(), undefined, undefined, undefined, target)
+      .subscribe({
       next: (res) => {
         this.taskInput = '';
         if (this.dockInputRef?.nativeElement) {
@@ -244,7 +329,7 @@ export class WorkspaceComponent implements OnInit {
       error: (err) => {
         console.error('Failed to submit task:', err);
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.detail || 'The runner is busy. Please wait for current task to finish.');
+        this.errorMessage.set(err.error?.detail || 'O executor está ocupado. Aguarde a tarefa atual terminar.');
         setTimeout(() => {
           this.errorMessage.set(null);
         }, 5000);

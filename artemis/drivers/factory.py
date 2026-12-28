@@ -22,7 +22,9 @@ from adbutils import AdbClient
 from artemis.config import settings
 from artemis.drivers.android.adb_driver import AndroidAdbDriver
 from artemis.drivers.base import BaseDeviceDriver
+from artemis.drivers.ios.wda_driver import IosWdaDriver
 from artemis.drivers.mock.mock_driver import MockDeviceDriver
+from artemis.drivers.web.playwright_driver import WebPlaywrightDriver
 from third_party.mobile_use.utils.logger import get_logger
 
 if TYPE_CHECKING:
@@ -57,7 +59,39 @@ def create_driver(ctx: "ArtemisContext") -> BaseDeviceDriver:
             height=ctx.device.device_height if ctx.device else 2400,
         )
 
-    # 3. Default Android ADB driver
+    # 3. iOS check. `ctx.device.mobile_platform` is the primary signal (set by
+    # `artemis run --platform ios`); ARTEMIS_IOS_MODE stays as a back-compat
+    # escape hatch for SDK callers that build their own ArtemisContext.
+    # WDA's HTTP port must already be forwarded locally (go-ios `runwda` or
+    # pymobiledevice3) before this driver can connect.
+    if (
+        getattr(ctx.device, "mobile_platform", None) == "ios"
+        or os.environ.get("ARTEMIS_IOS_MODE") == "1"
+    ):
+        return IosWdaDriver(
+            device_id=ctx.device.device_id if ctx.device else "ios-device",
+            wda_url=settings.WDA_URL,
+            bundle_id=settings.WDA_BUNDLE_ID,
+            width=ctx.device.device_width if ctx.device else 390,
+            height=ctx.device.device_height if ctx.device else 844,
+        )
+
+    # 4. Web check. No port forward, no on-device agent: Playwright drives a
+    # local/headless browser directly. Same primary/back-compat signal pair
+    # as the iOS check above.
+    if (
+        getattr(ctx.device, "mobile_platform", None) == "web"
+        or os.environ.get("ARTEMIS_WEB_MODE") == "1"
+    ):
+        return WebPlaywrightDriver(
+            device_id=ctx.device.device_id if ctx.device else "web-chromium",
+            browser_name=settings.WEB_BROWSER,  # type: ignore[arg-type]
+            headless=settings.WEB_HEADLESS,
+            width=ctx.device.device_width if ctx.device else 1280,
+            height=ctx.device.device_height if ctx.device else 800,
+        )
+
+    # 5. Default Android ADB driver
     if ctx.adb_client is None:
         ctx.adb_client = AdbClient(
             host=settings.ADB_HOST or "localhost", port=settings.ADB_PORT or 5037

@@ -52,6 +52,7 @@ from artemis.runtime import (
     request_cancel,
     trace_store,
 )
+from artemis.runtime.daemon_client import _clear_macos_hidden_site_packages
 
 logger = logging.getLogger(__name__)
 
@@ -501,6 +502,10 @@ class TaskQueueService:
         target: AdbTarget,
     ) -> tuple[list[str], dict[str, str]]:
         """Assemble the worker subprocess command line and environment."""
+        # macOS can re-flag .venv/site-packages .pth files as hidden between
+        # daemon start and this task running, which breaks editable installs
+        # like artemis-client at subprocess startup. Clear it defensively here.
+        _clear_macos_hidden_site_packages()
         expected_output = task_item.get("expected_output")
         enable_outputter = task_item.get("enable_outputter")
         verification_level = task_item.get("verification_level")
@@ -541,6 +546,8 @@ class TaskQueueService:
             "--test-name",
             test_name,
         ]
+        if task_item.get("platform") == "web":
+            cmd.extend(["--platform", "web"])
         if sess_id:
             cmd.extend(["--session-id", str(sess_id)])
         if expected_output:
@@ -1004,6 +1011,7 @@ class TaskQueueService:
         conversation_id: str | None,
         verification_level: str | None = None,
         explorer_mode: str | None = None,
+        platform: str = "android",
     ) -> dict[str, Any]:
         """Reserve a device slot and build one pending queue item for a goal."""
         sess_id = single_session_id if single_session_id else str(uuid.uuid4())
@@ -1028,6 +1036,7 @@ class TaskQueueService:
             "locked_app_package": locked_app_package,
             "app_path": app_path,
             "device_serial": assigned_serial,
+            "platform": platform,
             "adb_endpoint": endpoint.to_dict(),
             "ingress": ingress,
             "conversation_id": conversation_id,
@@ -1047,6 +1056,7 @@ class TaskQueueService:
         locked_app_package: str | None = None,
         app_path: str | None = None,
         device_serial: str | None = None,
+        platform: str = "android",
         ingress: str = "frontend",
         session_id: str | None = None,
         conversation_id: str | None = None,
@@ -1058,11 +1068,14 @@ class TaskQueueService:
         ``verification_level`` and ``explorer_mode`` are Pro-profile tuning knobs
         forwarded to the worker as ``--verification-level`` / ``--explorer-pro-mode``;
         they are normalised here so the queue item and the CLI see one spelling.
+        A web ``platform`` has no ADB device to validate, enumerate or lock:
+        ``device_serial`` is its starting URL instead, taken as-is.
         """
         verification_level = (
             str(verification_level).strip().lower() or None if verification_level else None
         )
         explorer_mode = str(explorer_mode).strip().lower() or None if explorer_mode else None
+        is_android = platform == "android"
         cls.ensure_worker_running()
 
         enqueued_tasks = []
@@ -1075,12 +1088,13 @@ class TaskQueueService:
         if duplicate_response is not None:
             return duplicate_response
 
-        rejection_response = await cls._reject_unavailable_device(device_serial)
-        if rejection_response is not None:
-            return rejection_response
+        if is_android:
+            rejection_response = await cls._reject_unavailable_device(device_serial)
+            if rejection_response is not None:
+                return rejection_response
 
         single_session_id = session_id if (session_id and len(goals) == 1) else None
-        if not device_serial:
+        if is_android and not device_serial:
             # Device enumeration may block on ADB.
             from artemis.runtime import device_pool
 
@@ -1105,6 +1119,7 @@ class TaskQueueService:
                 conversation_id,
                 verification_level=verification_level,
                 explorer_mode=explorer_mode,
+                platform=platform,
             )
             state.queue_items.append(task_item)
             enqueued_tasks.append(task_item)

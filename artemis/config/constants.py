@@ -48,6 +48,16 @@ ENV_ADB_PORT = "ADB_PORT"
 ENV_ADB_SERVER_SOCKET = "ADB_SERVER_SOCKET"
 # UI hierarchy backend: "auto" (helper, UIAutomator2 fallback), "helper", "uiautomator"
 ENV_ARTEMIS_HIERARCHY_BACKEND = "ARTEMIS_HIERARCHY_BACKEND"
+
+# Device & iOS/WDA. "1" selects IosWdaDriver instead of the default Android driver.
+ENV_ARTEMIS_IOS_MODE = "ARTEMIS_IOS_MODE"
+ENV_WDA_URL = "WDA_URL"
+ENV_WDA_BUNDLE_ID = "WDA_BUNDLE_ID"
+
+# Device & Web/Playwright. "1" selects WebPlaywrightDriver.
+ENV_ARTEMIS_WEB_MODE = "ARTEMIS_WEB_MODE"
+ENV_WEB_BROWSER = "WEB_BROWSER"
+ENV_WEB_HEADLESS = "WEB_HEADLESS"
 # "true" (default) lets a task install / upgrade the Accessibility Helper APK on a
 # device it holds; "false" only attaches to a helper someone installed by hand.
 ENV_ARTEMIS_HELPER_AUTO_INSTALL = "ARTEMIS_HELPER_AUTO_INSTALL"
@@ -104,6 +114,8 @@ DOTENV_FILENAME = ".env"
 
 DEFAULT_ADB_HOST = "127.0.0.1"
 DEFAULT_ADB_PORT = 5037
+# WDA's HTTP port forwarded locally over usbmux by go-ios/pymobiledevice3.
+DEFAULT_WDA_URL = "http://127.0.0.1:8100"
 DEFAULT_GATEWAY_PORT = 8000
 DEFAULT_EDGE_MONITOR_PORT = 8000
 DEFAULT_ACTION_TIMEOUT = 30.0

@@ -144,6 +144,17 @@ async def heal_adb_keys():
     }
 
 
+@router.post("/adb/disconnect-all")
+async def disconnect_all_devices():
+    """Unlink every connected device/emulator and return updated readiness."""
+    disconnect_result = await readiness_engine.disconnect_all_devices()
+    updated_report = await readiness_engine.run_all(force_refresh=True)
+    return {
+        "disconnect_result": disconnect_result,
+        "report": updated_report,
+    }
+
+
 class ConnectAdbRequest(BaseModel):
     """Payload to connect to an Android device over Wi-Fi."""
 

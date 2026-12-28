@@ -26,6 +26,7 @@ from artemis.config.constants import (
     DEFAULT_ADB_PORT,
     DEFAULT_MODEL,
     DEFAULT_PROFILE,
+    DEFAULT_WDA_URL,
     ENV_ANTHROPIC_API_KEY,
     ENV_DATA_ENGINE_DB_PATH,
     ENV_GCP_API_KEY,
@@ -113,6 +114,16 @@ class Settings(BaseSettings):
     ADB_HOST: str | None = Field(default=DEFAULT_ADB_HOST)
     ADB_PORT: int | None = Field(default=DEFAULT_ADB_PORT)
     ADB_DEVICE_SERIAL: str | None = None
+
+    # iOS WDA Connectivity (go-ios / pymobiledevice3 forward the HTTP port here)
+    ARTEMIS_IOS_MODE: str | None = None
+    WDA_URL: str = Field(default=DEFAULT_WDA_URL)
+    WDA_BUNDLE_ID: str | None = None
+
+    # Web/Playwright Connectivity (no target URL fixed; launch_app navigates)
+    ARTEMIS_WEB_MODE: str | None = None
+    WEB_BROWSER: str = Field(default="chromium")
+    WEB_HEADLESS: bool = Field(default=True)
     # UI hierarchy backend: "auto" = Accessibility Helper with UIAutomator2
     # fallback, "helper" = helper only, "uiautomator" = UIAutomator2 only.
     ARTEMIS_HIERARCHY_BACKEND: str = Field(default="auto")

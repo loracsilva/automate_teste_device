@@ -420,7 +420,8 @@ export class AgentService {
     profile: string = 'flash',
     expectedOutput?: string,
     enableOutputter?: boolean,
-    proTuning?: ProTuningOptions
+    proTuning?: ProTuningOptions,
+    target?: { platform: 'web'; url: string } | { platform: 'android'; packageName: string }
   ): Observable<any> {
     return new Observable((obs) => {
       const submittedEvent: StartupProgressEvent = {
@@ -430,6 +431,12 @@ export class AgentService {
       };
       this.pendingStartupProgress.set([submittedEvent]);
       const payload: any = { goal, profile };
+      if (target?.platform === 'web') {
+        payload.platform = 'web';
+        payload.device_serial = target.url;
+      } else if (target?.platform === 'android') {
+        payload.locked_app_package = target.packageName;
+      }
       if (expectedOutput && expectedOutput.trim()) {
         payload.expected_output = expectedOutput.trim();
       }
@@ -463,6 +470,9 @@ export class AgentService {
               // not an older task that should remain selected.
               if (!isCurrentlyRunning || activeSessionId === newSessionId) {
                 this.selectSession(newSessionId, false);
+                // Auto-open the live device stream so the user watches the
+                // test happen in real time without an extra click.
+                this.openVideoPlayer(newSessionId);
               }
             }
           }
@@ -725,6 +735,18 @@ export class AgentService {
       this.sessionLogs.set([]);
       this.currentNotes.set({});
       return;
+    }
+
+    // Clicking an active (running/paused/queued) session reopens the live
+    // mirror even if the user had closed it, so it's never stuck closed.
+    if (isUserAction && !this.isVideoWindowOpen()) {
+      const clickedSession = this.sessions().find((s) => s.session_id === sessionId);
+      const isActive = clickedSession
+        ? clickedSession.status === 'running' || clickedSession.status === 'paused' || clickedSession.status === 'pending'
+        : false;
+      if (isActive) {
+        this.openVideoPlayer(sessionId, undefined, undefined, undefined, undefined, true);
+      }
     }
 
     if (this.currentSessionId() === sessionId) {
@@ -1778,7 +1800,8 @@ export class AgentService {
     videoUrl?: string,
     title?: string,
     seekSeconds?: number,
-    stepIndex?: number
+    stepIndex?: number,
+    forceLive = false
   ): void {
     const targetSessionId = sessionId || this.currentSessionId();
     const session = this.sessions().find(s => s.session_id === targetSessionId);
@@ -1806,7 +1829,7 @@ export class AgentService {
       return;
     }
 
-    if (session?.status === 'running' || session?.status === 'paused') {
+    if (forceLive || session?.status === 'running' || session?.status === 'paused') {
       this.activeVideoUrl.set(null);
       this.isVideoLoading.set(false);
       this.recordingPlaybackStatus.set('live');

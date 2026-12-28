@@ -27,7 +27,7 @@ limitations under the License.
         <div class="floating-dock-toast error">
           <span class="material-symbols-outlined toast-icon">error</span>
           <span class="toast-text">{{ errorMessage() }}</span>
-          <button type="button" class="btn-toast-close" (click)="errorMessage.set(null)" aria-label="Close error message">
+          <button type="button" class="btn-toast-close" (click)="errorMessage.set(null)" aria-label="Fechar mensagem de erro">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -89,7 +89,7 @@ limitations under the License.
 
           <!-- Dormant / Capsule Peek View (Visible when mouse is away and input idle) -->
           <div class="capsule-peek-view">
-            <span class="capsule-placeholder">Start a new task...</span>
+            <span class="capsule-placeholder">Iniciar uma nova tarefa...</span>
           </div>
 
           <!-- Expanded Full View Content (Visible on hover, focus, or text) -->
@@ -104,9 +104,9 @@ limitations under the License.
                   (blur)="onInputBlur()"
                   rows="1"
                   [disabled]="isSubmitting()"
-                  [placeholder]="selectedProfile() === 'pro' 
-                    ? 'Pro: plans first, checks results and recovers from blocked steps. For long or complex tasks'
-                    : 'Flash: fast single-look loop for everyday app tasks'"
+                  [placeholder]="selectedProfile() === 'pro'
+                    ? 'Pro: planeja antes, verifica resultados e se recupera de passos bloqueados. Para tarefas longas ou complexas'
+                    : 'Flash: loop rápido de única olhada para tarefas do dia a dia'"
                   class="dock-textarea"
                   spellcheck="false"
                 ></textarea>
@@ -115,7 +115,7 @@ limitations under the License.
               <!-- Clear Button (visible when text is entered) -->
               @if (taskInput.trim() && !isSubmitting()) {
                 <button type="button" class="dock-circle-btn btn-clear"
-                  (click)="clearInput($event)" title="Clear input text" aria-label="Clear input text">
+                  (click)="clearInput($event)" title="Limpar texto" aria-label="Limpar texto">
                   <span class="material-symbols-outlined">close</span>
                 </button>
               }
@@ -136,8 +136,8 @@ limitations under the License.
                 [class.has-content]="!!taskInput.trim()"
                 [disabled]="!taskInput.trim() || isSubmitting()"
                 (click)="submitTask()"
-                [title]="isSubmitting() ? 'Starting task...' : 'Start task (Enter)'"
-                aria-label="Start task"
+                [title]="isSubmitting() ? 'Iniciando tarefa...' : 'Iniciar tarefa (Enter)'"
+                aria-label="Iniciar tarefa"
                 >
                 @if (isSubmitting()) {
                   <span class="material-symbols-outlined spinning-icon">sync</span>
@@ -155,16 +155,38 @@ limitations under the License.
                 <div class="model-profile-toggle" role="group" aria-label="Select Agent Architecture">
                   <button type="button" class="profile-toggle-pill" [class.active]="selectedProfile() === 'flash'"
                     (mousedown)="$event.preventDefault()" (click)="setProfile('flash', $event)"
-                    title="Flash: fast single-look loop for everyday app tasks (3–5s/step)">
+                    title="Flash: loop rápido de única olhada para tarefas do dia a dia (3–5s/passo)">
                     <span class="material-symbols-outlined pill-icon icon-flash">bolt</span>
                     <span class="pill-label">Flash</span>
                   </button>
                   <button type="button" class="profile-toggle-pill" [class.active]="selectedProfile() === 'pro'"
                     (mousedown)="$event.preventDefault()" (click)="setProfile('pro', $event)"
-                    title="Pro: plans first, checks results and recovers from blocked steps. For long or complex tasks (15–40s/step)">
+                    title="Pro: planeja antes, verifica resultados e se recupera de passos bloqueados. Para tarefas longas ou complexas (15–40s/passo)">
                     <span class="material-symbols-outlined pill-icon icon-pro">psychology</span>
                     <span class="pill-label">Pro</span>
                   </button>
+                </div>
+
+                <!-- Target Icon Toggle (App x Site), discreet, beside the Flash/Pro pills -->
+                <div class="target-icon-toggle" role="group" aria-label="Select Automation Target">
+                  <button type="button" class="target-icon-btn" [class.active]="targetPlatform() === 'android'"
+                    (mousedown)="$event.preventDefault()" (click)="setTargetPlatform('android', $event)"
+                    title="App no dispositivo Android conectado via ADB">
+                    <span class="material-symbols-outlined">phone_android</span>
+                  </button>
+                  <div class="target-inline-field" [class.expanded]="targetPlatform() === 'android'">
+                    <input type="text" [(ngModel)]="targetPackage"
+                      placeholder="Pacote do app (opcional)" [disabled]="isSubmitting()" />
+                  </div>
+                  <button type="button" class="target-icon-btn" [class.active]="targetPlatform() === 'web'"
+                    (mousedown)="$event.preventDefault()" (click)="setTargetPlatform('web', $event)"
+                    title="Site via navegador (Playwright)">
+                    <span class="material-symbols-outlined">public</span>
+                  </button>
+                  <div class="target-inline-field" [class.expanded]="targetPlatform() === 'web'">
+                    <input type="url" [(ngModel)]="targetUrl"
+                      placeholder="https://exemplo.com" [disabled]="isSubmitting()" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -198,4 +220,25 @@ limitations under the License.
 
   <!-- Floating Video Replay Player Modal / Window -->
   <app-floating-video-player></app-floating-video-player>
+
+  <!-- "No target configured" prompt: asks App x Site before the first submit -->
+  @if (showTargetPrompt()) {
+    <div class="target-prompt-overlay" (click)="cancelTargetPrompt()">
+      <div class="target-prompt-card" (click)="$event.stopPropagation()">
+        <h3>Executar como App ou Site?</h3>
+        <p>Nenhum pacote de app ou URL de site foi definido. Escolha o alvo desta tarefa.</p>
+        <div class="target-prompt-options">
+          <button type="button" class="target-prompt-option" (click)="resolveTargetPrompt('android')">
+            <span class="material-symbols-outlined">phone_android</span>
+            <span>App</span>
+          </button>
+          <button type="button" class="target-prompt-option" (click)="resolveTargetPrompt('web')">
+            <span class="material-symbols-outlined">public</span>
+            <span>Site</span>
+          </button>
+        </div>
+        <button type="button" class="target-prompt-cancel" (click)="cancelTargetPrompt()">Cancelar</button>
+      </div>
+    </div>
+  }
 </div>

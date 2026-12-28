@@ -322,6 +322,59 @@ def _incident_evidence(ctx, outcome: _ActionOutcome) -> dict:
     return evidence
 
 
+def _record_step_evidence(
+    ctx,
+    step_id: UUID,
+    *,
+    execution: list[dict],
+    status: str,
+    incident: dict | None,
+    image_name: str | None,
+) -> str | None:
+    """Burns a "what happened / result" caption onto the step's screenshot.
+
+    Writes a distinct ``{image_name}_evidence.jpg`` next to the original
+    (content-addressed and shared across steps/sessions, so it is never
+    mutated in place) and returns its name, or ``None`` on any failure —
+    this is reporting sugar, never allowed to break the execution loop.
+    """
+    if not image_name:
+        return None
+    try:
+        from artemis.utils.step_evidence import render_step_evidence_image
+
+        actions = [item for item in execution if isinstance(item, dict)]
+        description = "; ".join(
+            format_action_clean(_model_facing_action(ctx, item)) for item in actions
+        ) or "Nenhuma ação executada"
+
+        success = status == "dispatched"
+        result_text = (
+            "Passo concluído com sucesso."
+            if success
+            else (incident or {}).get("reason") or "Passo falhou durante a execução."
+        )
+
+        source_path = ctx.data_engine.get_image_path(image_name)
+        screenshot_bytes = source_path.read_bytes()
+        step_number = ctx.data_engine.get_step_number(step_id)
+
+        evidence_bytes = render_step_evidence_image(
+            screenshot_bytes,
+            step_number=step_number,
+            action_description=description,
+            result_text=result_text,
+            success=success,
+        )
+        evidence_name = f"{image_name}_evidence"
+        evidence_path = source_path.with_name(f"{evidence_name}.jpg")
+        evidence_path.write_bytes(evidence_bytes)
+        return evidence_name
+    except Exception as e:
+        logger.warning(f"Failed to render step evidence image for step {step_id}: {e}")
+        return None
+
+
 def _current_step_number(ctx, state: State) -> int | None:
     step_id = getattr(state, "current_step_id", None)
     if ctx.data_engine and step_id:
@@ -470,6 +523,16 @@ async def run_validation_loop(node, state: State) -> dict:
     )
 
     if ctx.data_engine and step_id:
+        evidence_image_name = _record_step_evidence(
+            ctx,
+            step_id,
+            execution=execution,
+            status=report["status"],
+            incident=incident,
+            image_name=distinct_post_image_name or decision_screenshot_name,
+        )
+        if evidence_image_name:
+            report["evidence_image_name"] = evidence_image_name
         ctx.data_engine.update_step_execution_result(
             step_id, report, post_image_name=distinct_post_image_name
         )

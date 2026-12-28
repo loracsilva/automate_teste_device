@@ -95,6 +95,31 @@ def daemon_log_path(port: int = DEFAULT_DAEMON_PORT) -> Path:
     return get_app_dir() / "logs" / f"daemon-{port}.log"
 
 
+def _clear_macos_hidden_site_packages() -> None:
+    """Clear the macOS ``UF_HIDDEN`` flag from ``.venv`` site-packages.
+
+    On this machine's setup, iCloud/Spotlight-driven file flagging periodically
+    marks files under ``.venv/lib/python*/site-packages`` (including editable
+    ``.pth`` installs such as ``artemis-client``) as hidden. A hidden ``.pth``
+    file is silently skipped during interpreter startup, so the task worker
+    subprocess fails with ``ModuleNotFoundError`` for an otherwise-installed
+    package. Clearing the flag before every daemon spawn makes this self-healing
+    instead of requiring a manual ``chflags -R nohidden`` before each restart.
+    """
+    if sys.platform != "darwin":
+        return
+    try:
+        for site_dir in ROOT_DIR.glob(".venv/lib/python*/site-packages"):
+            subprocess.run(
+                ["chflags", "-R", "nohidden", str(site_dir)],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+    except Exception:
+        pass
+
+
 def spawn_daemon(
     host: str = DEFAULT_DAEMON_HOST,
     port: int = DEFAULT_DAEMON_PORT,
@@ -106,6 +131,7 @@ def spawn_daemon(
     chain never holds a lock on ``Scripts/artemis.exe`` — on Windows, a resident
     shim blocks ``uv sync``/reinstalls with "os error 32" until it exits.
     """
+    _clear_macos_hidden_site_packages()
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONUTF8"] = "1"

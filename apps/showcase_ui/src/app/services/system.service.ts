@@ -38,6 +38,7 @@ export class SystemService {
   public hasReadinessReport = computed(() => this.readinessReport() !== null);
   public isLoading = signal<boolean>(false);
   public isRestartingAdb = signal<boolean>(false);
+  public isDisconnectingAll = signal<boolean>(false);
   public adbServerStatus = signal<AdbServerStatus | null>(null);
   public isRemoteAdbServer = computed(
     () => this.adbServerStatus()?.endpoint.mode === 'remote'
@@ -152,23 +153,14 @@ export class SystemService {
   private readinessRequest$: Observable<SystemReadinessReport> | null = null;
   private zone = inject(NgZone);
   private lastAppliedReportJson: string | null = null;
-  private onVisibilityChange = () => {
-    if (typeof document !== 'undefined' && !document.hidden) {
-      this.fetchReadiness(true).subscribe({ error: () => {} });
-    }
-  };
 
   constructor() {
-    this.startAutoPolling(3000);
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', this.onVisibilityChange);
-    }
+    // Device/emulator connection checks are manual-only (no background
+    // polling, no auto-refetch on tab focus): readiness only updates when a
+    // page explicitly fetches it or the user clicks a connection action.
     inject(DestroyRef).onDestroy(() => {
       this.stopAutoPolling();
       this.stopEmulatorStatusPolling();
-      if (typeof document !== 'undefined') {
-        document.removeEventListener('visibilitychange', this.onVisibilityChange);
-      }
     });
   }
 
@@ -412,6 +404,28 @@ export class SystemService {
         error: (err) => {
           console.error('Failed to restart ADB server:', err);
           this.isRestartingAdb.set(false);
+        }
+      })
+    );
+  }
+
+  /**
+   * Unlink every connected device/emulator (adb disconnect + stop any
+   * Artemis-launched emulator) and refresh readiness state
+   */
+  public disconnectAllDevices(): Observable<any> {
+    this.isDisconnectingAll.set(true);
+    return this.http.post<any>('/api/system/adb/disconnect-all', {}).pipe(
+      tap({
+        next: (res) => {
+          if (res?.report) {
+            this.applyReadinessReport(res.report);
+          }
+          this.isDisconnectingAll.set(false);
+        },
+        error: (err) => {
+          console.error('Failed to disconnect all devices:', err);
+          this.isDisconnectingAll.set(false);
         }
       })
     );

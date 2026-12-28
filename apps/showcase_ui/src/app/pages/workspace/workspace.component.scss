@@ -23,8 +23,8 @@ $rose-dark: #dc2626;
 
 :host {
   display: block;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   overflow: hidden;
   font-family: $font-sans;
 }
@@ -32,8 +32,8 @@ $rose-dark: #dc2626;
 .workspace-container {
   position: relative;
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   background-color: $bg-base;
   overflow: hidden;
 
@@ -741,6 +741,83 @@ $rose-dark: #dc2626;
               }
             }
           }
+
+          /* Discreet App x Site target toggle, tucked beside Flash/Pro */
+          .target-icon-toggle {
+            display: inline-flex;
+            align-items: center;
+
+            .target-icon-btn {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+              width: 22px;
+              height: 22px;
+              border-radius: 50%;
+              border: 1px solid #e2e8f0;
+              background: #fff;
+              color: #94a3b8;
+              cursor: pointer;
+              margin-right: 6px;
+              transition: all 0.15s ease;
+
+              .material-symbols-outlined {
+                font-size: 13px;
+              }
+
+              &:hover {
+                border-color: #94a3b8;
+                color: #475569;
+              }
+
+              &.active {
+                border-color: #2563eb;
+                background: #2563eb;
+                color: #fff;
+                box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+              }
+            }
+
+            .target-inline-field {
+              display: flex;
+              align-items: center;
+              width: 0;
+              opacity: 0;
+              overflow: hidden;
+              transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.28s ease;
+
+              &.expanded {
+                width: 150px;
+                opacity: 1;
+                margin-right: 6px;
+              }
+
+              input {
+                width: 100%;
+                min-width: 0;
+                height: 22px;
+                border: 1px solid #e2e8f0;
+                border-radius: 11px;
+                outline: none;
+                background: #fff;
+                font-family: inherit;
+                font-size: 11px;
+                color: #0f172a;
+                padding: 0 10px;
+                box-sizing: border-box;
+                white-space: nowrap;
+
+                &:focus {
+                  border-color: #2563eb;
+                }
+
+                &::placeholder {
+                  color: #94a3b8;
+                }
+              }
+            }
+          }
         }
 
         .footer-right-status {
@@ -882,4 +959,94 @@ $rose-dark: #dc2626;
   .running-pulse-dot {
     animation: none !important;
   }
+}
+
+/* "No target configured" prompt (App x Site), shown before first submit */
+.target-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: targetPromptFadeIn 0.15s ease;
+}
+
+.target-prompt-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 320px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  text-align: center;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  p {
+    margin: 0 0 18px;
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.5;
+  }
+
+  .target-prompt-options {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+
+    .target-prompt-option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 16px 8px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+
+      .material-symbols-outlined {
+        font-size: 26px;
+        color: #2563eb;
+      }
+
+      &:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .target-prompt-cancel {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover {
+      color: #64748b;
+      text-decoration: underline;
+    }
+  }
+}
+
+@keyframes targetPromptFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

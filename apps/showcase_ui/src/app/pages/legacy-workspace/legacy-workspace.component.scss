@@ -18,11 +18,18 @@ $bg-base: #e2e5ea;
 $glass-bg: rgba(255, 255, 255, 0.45);
 $glass-border: rgba(255, 255, 255, 0.6);
 
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
 .workspace-container {
   position: relative;
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   background-color: $bg-base;
   overflow: hidden;
 

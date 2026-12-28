@@ -1,0 +1,95 @@
+<!--
+ Copyright 2026 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<div class="flows-page">
+  <header class="flows-page-header">
+    <div>
+      <h1>Fluxos</h1>
+      <p>Blocos reutilizáveis (ex.: "Abrir o app") que podem ser usados como pré-requisito de qualquer teste no organograma de execução.</p>
+    </div>
+    <button type="button" class="btn-new-flow" (click)="startNew()">
+      <span class="material-symbols-outlined">add</span>
+      <span>Novo fluxo</span>
+    </button>
+  </header>
+
+  <div class="flows-page-body">
+    @if (isEditorOpen()) {
+      <div class="flow-editor-card">
+        <label class="field-label">Nome do fluxo</label>
+        <input class="field-input" type="text" placeholder="Ex.: Abrir o app" [(ngModel)]="draftName" />
+
+        <label class="field-label">Passos</label>
+        <div class="flow-step-editor-list">
+          @for (step of draftSteps(); track step.localId; let idx = $index) {
+            <div class="flow-step-editor-row">
+              <span class="step-no-badge">{{ idx + 1 }}</span>
+              <input class="field-input" type="text" placeholder="Ação (ex.: Tocar no ícone do app)" [(ngModel)]="step.action" />
+              <input class="field-input" type="text" placeholder="Resultado esperado (opcional)" [(ngModel)]="step.expected_result" />
+              <button type="button" class="btn-remove-step" (click)="removeStep(step.localId)" title="Remover passo">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          }
+        </div>
+        <button type="button" class="btn-add-step" (click)="addStep()">
+          <span class="material-symbols-outlined">add</span>
+          <span>Adicionar passo</span>
+        </button>
+
+        @if (state.error()) {
+          <div class="flow-error-msg">{{ state.error() }}</div>
+        }
+
+        <div class="flow-editor-actions">
+          <button type="button" class="btn-cancel-flow" (click)="cancelEdit()">Cancelar</button>
+          <button type="button" class="btn-save-flow" [disabled]="isSaving() || !draftName().trim()" (click)="save()">
+            {{ isSaving() ? 'Salvando...' : 'Salvar fluxo' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (state.flows().length === 0 && !state.isLoading()) {
+      <div class="flows-empty-state">
+        <span class="material-symbols-outlined">account_tree</span>
+        <p>Nenhum fluxo cadastrado ainda. Crie um para reutilizar como pré-requisito dos seus testes.</p>
+      </div>
+    }
+
+    <div class="flow-list">
+      @for (flow of state.flows(); track flow.id) {
+        <div class="flow-card">
+          <div class="flow-card-info">
+            <span class="material-symbols-outlined flow-icon">account_tree</span>
+            <div>
+              <span class="flow-card-title">{{ flow.name }}</span>
+              <span class="flow-card-subtitle">{{ flow.steps.length }} passo(s)</span>
+            </div>
+          </div>
+          <div class="flow-card-actions">
+            <button type="button" (click)="startEdit(flow.id)" title="Editar">
+              <span class="material-symbols-outlined">edit</span>
+            </button>
+            <button type="button" (click)="deleteFlow(flow.id)" title="Excluir">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

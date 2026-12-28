@@ -126,6 +126,45 @@ export class HomeComponent implements OnInit, OnDestroy {
   public showOcrConfig = signal<boolean>(false);
   public showFullConfigFile = signal<boolean>(false);
 
+  // AI Model Setup is collapsed by default; revealed via a toggle at the
+  // bottom of the setup guide so it doesn't block the common path (Gemini
+  // key already configured, nothing to change here most of the time).
+  public showModelSetup = signal<boolean>(false);
+  public toggleModelSetup(): void {
+    this.showModelSetup.update((v) => !v);
+  }
+
+  // Default automation target (App or Site), persisted to localStorage so
+  // the Tarefa screen's per-task toggle starts from this default.
+  public showTargetSetup = signal<boolean>(false);
+  public toggleTargetSetup(): void {
+    this.showTargetSetup.update((v) => !v);
+  }
+  private defaultTargetPlatformSignal = signal<'android' | 'web'>('android');
+  public get defaultTargetPlatform(): 'android' | 'web' { return this.defaultTargetPlatformSignal(); }
+  public setDefaultTargetPlatform(platform: 'android' | 'web'): void {
+    this.defaultTargetPlatformSignal.set(platform);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('artemis_default_target_platform', platform);
+    }
+  }
+  private defaultTargetPackageSignal = signal<string>('');
+  public get defaultTargetPackage(): string { return this.defaultTargetPackageSignal(); }
+  public set defaultTargetPackage(value: string) {
+    this.defaultTargetPackageSignal.set(value);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('artemis_default_target_package', value);
+    }
+  }
+  private defaultTargetUrlSignal = signal<string>('');
+  public get defaultTargetUrl(): string { return this.defaultTargetUrlSignal(); }
+  public set defaultTargetUrl(value: string) {
+    this.defaultTargetUrlSignal.set(value);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('artemis_default_target_url', value);
+    }
+  }
+
   // Model & Environment configuration from backend
   public modelConfigEnv = computed(() => this.systemService.modelConfigEnv());
 
@@ -537,6 +576,15 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
+    if (typeof localStorage !== 'undefined') {
+      const platform = localStorage.getItem('artemis_default_target_platform');
+      if (platform === 'android' || platform === 'web') {
+        this.defaultTargetPlatformSignal.set(platform);
+      }
+      this.defaultTargetPackageSignal.set(localStorage.getItem('artemis_default_target_package') || '');
+      this.defaultTargetUrlSignal.set(localStorage.getItem('artemis_default_target_url') || '');
+    }
+
     this.loadProTuningDefaults();
     // Initial fetch of system readiness & model configuration
     this.systemService.fetchReadiness().subscribe();
@@ -840,6 +888,22 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
+  public isDisconnectingAllDevices = computed(() => this.systemService.isDisconnectingAll());
+
+  public disconnectAllDevices(): void {
+    this.adbRestartFeedback.set(null);
+    this.systemService.disconnectAllDevices().subscribe({
+      next: () => {
+        this.adbRestartFeedback.set('Dispositivos Desvinculados ✓');
+        setTimeout(() => this.adbRestartFeedback.set(null), 2500);
+      },
+      error: () => {
+        this.adbRestartFeedback.set('Falha ao Desvincular');
+        setTimeout(() => this.adbRestartFeedback.set(null), 3000);
+      }
+    });
+  }
+
   public connectWifiDevice(): void {
     if (this.isRemoteAdbServer()) {
       this.wifiConnectError.set('Switch to local ADB before connecting a Wireless ADB device.');
@@ -1066,6 +1130,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.activeTab.set('launcher');
   }
 
+  /** Configuration is ready: send the user to the single task tab (Workspace). */
+  public goToWorkspace(): void {
+    this.router.navigate(['/tarefa']);
+  }
+
   public runTask(): void {
     const goal = this.taskGoal().trim();
     if (!goal) {
@@ -1097,7 +1166,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.isSubmitting.set(false);
-          this.router.navigate(['/workspace']);
+          this.router.navigate(['/tarefa']);
         },
         error: (err) => {
           console.error('Failed to submit task from home page:', err);
